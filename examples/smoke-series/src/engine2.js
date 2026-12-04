@@ -180,7 +180,36 @@
       dom.muteBtnLabel.textContent = state.isMuted ? "음소거" : "음성 ON";
     }
 
+    /* ---------- 음성 지원 확인: 안 되면 '크롬에서 열기' 안내 ---------- */
+    function voiceAvailable() {
+      return new Promise(ok => {
+        if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') return ok(false);
+        const has = () => { try { return window.speechSynthesis.getVoices().length > 0; } catch (e) { return false; } };
+        if (has()) return ok(true);
+        let done = false;
+        const fin = v => { if (!done) { done = true; ok(v); } };
+        try { window.speechSynthesis.addEventListener('voiceschanged', () => fin(has())); } catch (e) {}
+        setTimeout(() => fin(has()), 1800);
+      });
+    }
+    function showVoiceNotice() {
+      const n = document.getElementById('voiceNotice');
+      if (n) n.classList.remove('hidden');
+    }
+    function checkVoiceAndWarn() {
+      voiceAvailable().then(ok => { if (!ok) showVoiceNotice(); });
+    }
+
     function bindEvents() {
+      const vn = document.getElementById('voiceNotice');
+      document.getElementById('voiceNoticeClose').addEventListener('click', () => vn.classList.add('hidden'));
+      document.getElementById('voiceNoticeCopy').addEventListener('click', e => {
+        const b = e.currentTarget;
+        const url = document.getElementById('voiceNoticeLink').href;
+        Promise.resolve().then(() => navigator.clipboard.writeText(url))
+          .then(() => { b.textContent = '복사됨 ✓'; })
+          .catch(() => { b.textContent = '아래 주소를 길게 눌러 복사'; });
+      });
       dom.startWithVoiceBtn.addEventListener('click', () => {
         state.hasStarted = true;
         state.isMuted = false;
@@ -188,6 +217,7 @@
         dom.startOverlay.classList.add('hidden');
         goToScene(0, true);
         setPlayState(true);
+        checkVoiceAndWarn();
       });
 
       dom.startSilentBtn.addEventListener('click', () => {
@@ -274,6 +304,7 @@
       dom.muteToggleBtn.addEventListener('click', () => {
         state.isMuted = !state.isMuted;
         updateMuteUI();
+        if (!state.isMuted) checkVoiceAndWarn();
         if (state.isMuted) ttsManager.stop();
         else if (state.isPlaying && state.hasStarted) ttsManager.speak(SCENES[state.currentScene].narrationText);
       });

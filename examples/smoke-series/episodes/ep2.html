@@ -128,6 +128,18 @@
 
         <div id="spatialLabelsLayer" class="absolute inset-0 pointer-events-none overflow-hidden z-10"></div>
 
+        <!-- 음성 미지원 안내 -->
+        <div id="voiceNotice" class="hidden absolute inset-x-3 top-16 sm:top-20 z-40 mx-auto max-w-lg rounded-2xl border border-amber-400/60 bg-slate-950/95 p-4 text-center shadow-2xl backdrop-blur-md">
+          <p class="text-sm sm:text-base font-bold text-amber-300 mb-1">🔇 이 화면에서는 음성 나레이션이 나오지 않아요</p>
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-3">앱 안에서 열린 화면은 음성 읽기를 지원하지 않을 수 있어요. 자막으로 계속 보시거나, <b class="text-white">크롬·엣지 브라우저</b>에서 열면 나레이션이 나와요.</p>
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            <a id="voiceNoticeLink" href="https://pt-3d-respiration.vercel.app/smoking/" target="_blank" rel="noopener" class="px-4 py-2 rounded-xl bg-amber-400 text-slate-950 text-sm font-bold">크롬에서 열기</a>
+            <button id="voiceNoticeCopy" type="button" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-100 text-sm border border-slate-600 cursor-pointer">주소 복사</button>
+            <button id="voiceNoticeClose" type="button" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-sm border border-slate-600 cursor-pointer">자막으로 계속</button>
+          </div>
+          <p class="mt-2 text-[11px] text-slate-400 font-mono-tech select-all">pt-3d-respiration.vercel.app/smoking/</p>
+        </div>
+
         <!-- 시작 오버레이 -->
         <div id="startOverlay" class="absolute inset-0 z-30 bg-slate-950/85 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center">
           <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-400/20 to-rose-400/15 border border-amber-400/50 flex items-center justify-center mb-4 shadow-[0_0_35px_rgba(251,191,36,0.35)]">
@@ -1276,7 +1288,36 @@
       dom.muteBtnLabel.textContent = state.isMuted ? "음소거" : "음성 ON";
     }
 
+    /* ---------- 음성 지원 확인: 안 되면 '크롬에서 열기' 안내 ---------- */
+    function voiceAvailable() {
+      return new Promise(ok => {
+        if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') return ok(false);
+        const has = () => { try { return window.speechSynthesis.getVoices().length > 0; } catch (e) { return false; } };
+        if (has()) return ok(true);
+        let done = false;
+        const fin = v => { if (!done) { done = true; ok(v); } };
+        try { window.speechSynthesis.addEventListener('voiceschanged', () => fin(has())); } catch (e) {}
+        setTimeout(() => fin(has()), 1800);
+      });
+    }
+    function showVoiceNotice() {
+      const n = document.getElementById('voiceNotice');
+      if (n) n.classList.remove('hidden');
+    }
+    function checkVoiceAndWarn() {
+      voiceAvailable().then(ok => { if (!ok) showVoiceNotice(); });
+    }
+
     function bindEvents() {
+      const vn = document.getElementById('voiceNotice');
+      document.getElementById('voiceNoticeClose').addEventListener('click', () => vn.classList.add('hidden'));
+      document.getElementById('voiceNoticeCopy').addEventListener('click', e => {
+        const b = e.currentTarget;
+        const url = document.getElementById('voiceNoticeLink').href;
+        Promise.resolve().then(() => navigator.clipboard.writeText(url))
+          .then(() => { b.textContent = '복사됨 ✓'; })
+          .catch(() => { b.textContent = '아래 주소를 길게 눌러 복사'; });
+      });
       dom.startWithVoiceBtn.addEventListener('click', () => {
         state.hasStarted = true;
         state.isMuted = false;
@@ -1284,6 +1325,7 @@
         dom.startOverlay.classList.add('hidden');
         goToScene(0, true);
         setPlayState(true);
+        checkVoiceAndWarn();
       });
 
       dom.startSilentBtn.addEventListener('click', () => {
@@ -1370,6 +1412,7 @@
       dom.muteToggleBtn.addEventListener('click', () => {
         state.isMuted = !state.isMuted;
         updateMuteUI();
+        if (!state.isMuted) checkVoiceAndWarn();
         if (state.isMuted) ttsManager.stop();
         else if (state.isPlaying && state.hasStarted) ttsManager.speak(SCENES[state.currentScene].narrationText);
       });
