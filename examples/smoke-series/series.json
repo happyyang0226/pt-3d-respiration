@@ -1,0 +1,58 @@
+{
+ "series": {
+  "id": "smoke-series",
+  "title": "흡연의 생화학 2부작",
+  "slug": "흡연생화학",
+  "org": "청암대학교 물리치료과",
+  "strip_sub": "물리치료과 · 흡연의 생화학 3D 강의",
+  "eyebrow": "Cheongam Univ. · Biochemistry of Smoking · True 3D Series",
+  "hero_html": "담배 한 모금이 여는 <span>뇌 · 혈관 · 산소</span>의 변화<br>2부작 3D 애니메이션",
+  "narration_sample": "안녕하세요. 흡연의 생화학 이부작 나레이션 목소리입니다. 니코틴은 약 십에서 이십 초 안에 뇌에 도착합니다."
+ },
+ "glossary": "glossary.json",
+ "medical": true,
+ "output": "흡연생화학_2부작_통합포털.html",
+ "episodes": [
+  {
+   "id": "smoke-ep1",
+   "file": "episodes/ep1.html",
+   "title": "한 모금의 여정",
+   "sub": "흡입부터 뇌 보상회로까지",
+   "desc": "연기가 폐포에서 흡수되어 10~20초 만에 뇌에 닿고, α4β2 수용체를 열어 도파민 보상회로를 켜는 과정과 내성·금단",
+   "tags": [
+    "폐포 흡수",
+    "nAChR",
+    "도파민",
+    "내성·금단"
+   ],
+   "c1": "#FBBF24",
+   "c2": "#FB7185"
+  },
+  {
+   "id": "smoke-ep2",
+   "file": "episodes/ep2.html",
+   "title": "혈관과 산소",
+   "sub": "교감신경·일산화탄소·회복 지연",
+   "desc": "부신수질 카테콜아민이 심장과 혈관을 바꾸고, 일산화탄소가 헤모글로빈·미토콘드리아를 방해해 조직 회복을 늦추는 원리",
+   "tags": [
+    "β1·α1",
+    "산화질소",
+    "COHb",
+    "콜라겐·재활"
+   ],
+   "c1": "#FB7185",
+   "c2": "#38BDF8"
+  }
+ ],
+ "test": {
+  "select_word": "폐포",
+  "select_expect": "허파꽈리",
+  "josa_query": "측좌핵이",
+  "josa_expect": "기댐핵",
+  "abbr_query": "nAChR",
+  "abbr_expect": "니코틴성 아세틸콜린 수용체",
+  "local_term": "니코틴",
+  "remote_term": "카복시헤모글로빈",
+  "remote_expect_id": "smoke-ep2"
+ }
+}
