@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>온몸으로 퍼지는 에탄올: 폐·뇌·소뇌·장 (3편 - True 3D)</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Three.js r128 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <!-- Google Fonts: Noto Sans KR & JetBrains Mono -->
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #050508;
+    }
+
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      background-color: var(--bg-deep);
+      color: #F8FAFC;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .glass-panel {
+      background: rgba(12, 10, 20, 0.76);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(251, 191, 36, 0.22);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    #threeContainer canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+    }
+    #threeContainer canvas:active {
+      cursor: grabbing;
+    }
+
+    .spatial-tag {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-[#050508]">
+
+  <!-- 상단 시네마틱 헤더 -->
+  <header class="w-full border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-md px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3 z-30">
+    <div class="flex items-center gap-3">
+      <span class="px-2.5 py-1 rounded-full text-[11px] font-mono-tech font-bold bg-amber-500/15 text-amber-300 border border-amber-400/40 shadow-[0_0_15px_rgba(251,191,36,0.28)]">
+        TRUE 3D WEBGL · EPISODE 03
+      </span>
+      <div>
+        <h1 class="text-sm sm:text-base md:text-lg font-bold tracking-tight text-slate-100">
+          온몸으로 퍼지는 에탄올: <span class="text-sky-300">폐</span>·<span class="text-violet-300">뇌</span>·<span class="text-emerald-300">소뇌</span>·<span class="text-amber-300">장</span>
+        </h1>
+        <p class="text-[11px] text-slate-400 hidden sm:block">좌클릭 드래그: 360° 3D 궤도 회전 · 휠/버튼: 줌 · Shift+드래그: 시점 이동</p>
+      </div>
+    </div>
+
+    <!-- 우측 오디오 및 3D 카메라 리셋 컨트롤 -->
+    <div class="flex items-center gap-2">
+      <button id="resetCameraBtn" type="button"
+        class="px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-900 hover:bg-slate-800 text-amber-300 border border-amber-500/35 flex items-center gap-1.5 transition cursor-pointer"
+        title="3D 카메라 시점 초기화">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+        </svg>
+        <span class="hidden sm:inline">3D 시점 정렬</span>
+      </button>
+
+      <div class="hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 text-xs text-slate-300">
+        <span id="ttsIndicatorDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span id="ttsStatusText">한국어 음성 준비됨</span>
+      </div>
+
+      <button id="muteToggleBtn" type="button"
+        class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-slate-800/90 hover:bg-slate-700 text-slate-100 border border-slate-700 transition cursor-pointer">
+        <svg id="iconSoundOn" class="w-4 h-4 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"/>
+        </svg>
+        <svg id="iconSoundOff" class="w-4 h-4 text-rose-400 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"/>
+        </svg>
+        <span id="muteBtnLabel">음성 ON</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="flex-1 flex flex-col items-center justify-center p-2.5 sm:p-4 md:p-5">
+    <div class="w-full max-w-6xl bg-[#08070d] border border-slate-800/90 rounded-2xl shadow-[0_24px_70px_rgba(0,0,0,0.9)] overflow-hidden flex flex-col relative">
+
+      <!-- 챕터 네비게이션 탭 -->
+      <div class="grid grid-cols-5 border-b border-slate-800/90 bg-slate-950/90 text-[11px] sm:text-xs z-20">
+        <button data-scene="0" class="scene-tab py-2.5 px-2 font-bold text-center border-b-2 border-amber-400 text-amber-300 bg-slate-900/80 transition truncate cursor-pointer">
+          01. 폐: 날숨·음주 측정
+        </button>
+        <button data-scene="1" class="scene-tab py-2.5 px-2 font-medium text-center border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition truncate cursor-pointer">
+          02. 뇌: GABA·NMDA
+        </button>
+        <button data-scene="2" class="scene-tab py-2.5 px-2 font-medium text-center border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition truncate cursor-pointer">
+          03. 소뇌·전정기관
+        </button>
+        <button data-scene="3" class="scene-tab py-2.5 px-2 font-medium text-center border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition truncate cursor-pointer">
+          04. 장·콩팥: 설사·소변
+        </button>
+        <button data-scene="4" class="scene-tab py-2.5 px-2 font-medium text-center border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition truncate cursor-pointer">
+          05. 전신 시뮬레이터
+        </button>
+      </div>
+
+      <div id="viewportContainer" class="relative w-full aspect-video min-h-[460px] sm:min-h-[540px] bg-[#050508] overflow-hidden">
+
+        <div id="threeContainer" class="w-full h-full"></div>
+
+        <div id="spatialLabelsLayer" class="absolute inset-0 pointer-events-none overflow-hidden z-10"></div>
+
+        <!-- 음성 미지원 안내 -->
+        <div id="voiceNotice" class="hidden absolute inset-x-3 top-16 sm:top-20 z-40 mx-auto max-w-lg rounded-2xl border border-amber-400/60 bg-slate-950/95 p-4 text-center shadow-2xl backdrop-blur-md">
+          <p class="text-sm sm:text-base font-bold text-amber-300 mb-1">🔇 이 화면에서는 음성 나레이션이 나오지 않아요</p>
+          <p class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-3">앱 안에서 열린 화면은 음성 읽기를 지원하지 않을 수 있어요. 자막으로 계속 보시거나, <b class="text-white">크롬·엣지 브라우저</b>에서 열면 나레이션이 나와요.</p>
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            <a id="voiceNoticeLink" href="https://pt-3d-respiration.vercel.app/alcohol/" target="_blank" rel="noopener" class="px-4 py-2 rounded-xl bg-amber-400 text-slate-950 text-sm font-bold">크롬에서 열기</a>
+            <button id="voiceNoticeCopy" type="button" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-100 text-sm border border-slate-600 cursor-pointer">주소 복사</button>
+            <button id="voiceNoticeClose" type="button" class="px-4 py-2 rounded-xl bg-slate-800 text-slate-300 text-sm border border-slate-600 cursor-pointer">자막으로 계속</button>
+          </div>
+          <p class="mt-2 text-[11px] text-slate-400 font-mono-tech select-all">pt-3d-respiration.vercel.app/alcohol/</p>
+        </div>
+
+        <!-- 시작 오버레이 -->
+        <div id="startOverlay" class="absolute inset-0 z-30 bg-slate-950/85 backdrop-blur-md flex flex-col items-center justify-center p-6 text-center">
+          <div class="w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-400/20 to-rose-400/15 border border-amber-400/50 flex items-center justify-center mb-4 shadow-[0_0_35px_rgba(251,191,36,0.35)]">
+            <svg class="w-8 h-8 text-amber-300" fill="currentColor" viewBox="0 0 24 24">
+              <path d="M8 5v14l11-7z"/>
+            </svg>
+          </div>
+          <span class="text-xs font-mono-tech tracking-widest text-amber-400 uppercase mb-2">Interactive Real-Time 3D Biochemistry</span>
+          <h2 class="text-xl sm:text-3xl font-black text-white mb-3 tracking-tight">
+            온몸으로 퍼지는 에탄올: 폐·뇌·소뇌·장
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-300 max-w-xl mb-6 leading-relaxed">
+            간을 지난 에탄올이 <span class="text-sky-300 font-semibold">우심장 → 폐</span>에서 날숨으로 나가고, <span class="text-rose-300 font-semibold">좌심장</span>을 거쳐 <span class="text-violet-300 font-semibold">뇌·소뇌·전정기관</span>과 <span class="text-amber-300 font-semibold">장·콩팥</span>에 미치는 영향을 3D로 살펴보세요.
+          </p>
+          <div class="flex flex-wrap items-center justify-center gap-3">
+            <button id="startWithVoiceBtn" type="button"
+              class="px-6 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 font-bold text-sm sm:text-base shadow-lg shadow-amber-500/30 flex items-center gap-2 transition transform hover:scale-105 cursor-pointer">
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+              음성 나레이션과 함께 3D 시작
+            </button>
+            <button id="startSilentBtn" type="button"
+              class="px-5 py-3 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-slate-700 font-medium text-sm transition cursor-pointer">
+              자막만으로 보기
+            </button>
+          </div>
+        </div>
+
+        <!-- 좌측 상단: 씬 타이틀 & 3D 카메라 인디케이터 -->
+        <div class="absolute top-3 left-3 sm:top-4 sm:left-4 z-20 pointer-events-none flex flex-col gap-1.5 max-w-[60%]">
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl glass-panel">
+            <span id="hudSceneNum" class="text-xs font-mono-tech font-bold text-amber-400">SCENE 01</span>
+            <span class="text-slate-600">|</span>
+            <span id="hudSceneTitle" class="text-xs sm:text-sm font-bold text-slate-100 truncate"></span>
+          </div>
+          <div id="hudSubBadge" class="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg border text-[11px] w-fit backdrop-blur-sm"></div>
+          <div class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-slate-950/70 text-[10px] font-mono-tech text-slate-400 w-fit">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse"></span>
+            <span id="hudCameraInfo"></span>
+          </div>
+        </div>
+
+        <!-- 우측 상단: 줌 컨트롤 & 텔레메트리 -->
+        <div class="absolute top-3 right-3 sm:top-4 sm:right-4 z-20 flex flex-col items-end gap-2">
+          <div class="glass-panel rounded-xl px-2 py-1.5 flex items-center gap-1 pointer-events-auto shadow-lg">
+            <button id="zoomOutBtn" type="button"
+              class="w-7 h-7 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-slate-700/80 flex items-center justify-center font-mono-tech font-bold text-sm transition active:scale-95 cursor-pointer"
+              title="3D 카메라 축소 (−)">−</button>
+            <span id="zoomLevelLabel" class="px-2 min-w-[3.2rem] text-center font-mono-tech text-xs font-bold text-amber-300 select-none">100%</span>
+            <button id="zoomInBtn" type="button"
+              class="w-7 h-7 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-slate-200 border border-slate-700/80 flex items-center justify-center font-mono-tech font-bold text-sm transition active:scale-95 cursor-pointer"
+              title="3D 카메라 확대 (+)">+</button>
+            <div class="w-px h-4 bg-slate-700/80 mx-0.5"></div>
+            <button id="hudResetViewBtn" type="button"
+              class="px-2 h-7 rounded-lg bg-slate-900/90 hover:bg-slate-800 text-amber-300 border border-amber-500/30 flex items-center gap-1 text-[11px] font-medium transition active:scale-95 cursor-pointer"
+              title="3D 카메라 각도 및 거리 초기화 (더블클릭)">
+              <span>↺</span>
+              <span class="hidden sm:inline">초기화</span>
+            </button>
+          </div>
+
+          <div class="glass-panel rounded-xl p-2.5 sm:p-3.5 w-44 sm:w-60 pointer-events-none">
+            <div class="text-[10px] font-mono-tech text-slate-400 uppercase tracking-wider mb-2 flex justify-between items-center border-b border-slate-800 pb-1">
+              <span>3D BIO-TELEMETRY</span>
+              <span id="telemetryPhaseLabel" class="text-amber-400 font-bold">READY</span>
+            </div>
+            <div class="flex items-baseline justify-between mb-2">
+              <span id="hudALabel" class="text-[11px] text-slate-300">혈중알코올농도 (예시)</span>
+              <div class="font-mono-tech">
+                <span id="hudA" class="text-base sm:text-lg font-bold text-amber-300">0</span>
+                <span id="hudAUnit" class="text-[10px] text-slate-400">%</span>
+              </div>
+            </div>
+            <div class="mb-2">
+              <div class="flex justify-between text-[11px] mb-1">
+                <span id="hudBLabel" class="text-slate-300">균형 저하</span>
+                <span id="hudB" class="font-mono-tech font-bold text-rose-300">0%</span>
+              </div>
+              <div class="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
+                <div id="hudBBar" class="h-full bg-gradient-to-r from-rose-500 via-amber-300 to-amber-200 transition-all duration-150" style="width: 8%;"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between text-[11px] mb-1">
+                <span id="hudCLabel" class="text-slate-300">장 물 흡수</span>
+                <span id="hudC" class="font-mono-tech font-bold text-sky-300">-</span>
+              </div>
+              <div class="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden border border-slate-800">
+                <div id="hudCBar" class="h-full bg-gradient-to-r from-sky-500 to-cyan-300 transition-all duration-150" style="width: 8%;"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 좌측 플로팅 콜아웃 카드 -->
+        <div id="sceneFloatingInfo" class="hidden md:flex flex-col gap-2 absolute left-4 top-28 z-20 w-64 glass-panel rounded-xl p-3.5 pointer-events-none transition-all duration-300">
+          <div id="floatingCardTitle" class="text-xs font-bold text-amber-300 flex items-center gap-1.5"></div>
+          <p id="floatingCardBody" class="text-[11px] text-slate-300 leading-relaxed"></p>
+        </div>
+
+        <!-- 장면 전용 범례 -->
+        <div id="sceneLegend" class="hidden absolute right-4 bottom-24 sm:bottom-28 z-20 glass-panel rounded-xl p-3 w-64 sm:w-72 pointer-events-none">
+          <div class="text-[11px] font-bold text-sky-300 mb-1.5 border-b border-slate-800 pb-1">혈액 순환 경로</div>
+          <ol class="text-[11px] text-slate-200 space-y-1 list-decimal list-inside">
+            <li>간정맥 → 아래대정맥</li>
+            <li>우심방 → 우심실 → 폐동맥</li>
+            <li>폐 (일부 날숨 배출)</li>
+            <li>폐정맥 → 좌심방 → 좌심실 → 대동맥 → 온몸</li>
+          </ol>
+        </div>
+
+        <!-- SCENE 5 전용: 인터랙티브 시뮬레이터 컨트롤 -->
+        <div id="simulatorControls" class="hidden absolute bottom-24 sm:bottom-28 left-1/2 -translate-x-1/2 z-20 w-[94%] max-w-3xl glass-panel rounded-2xl p-3 sm:p-3.5">
+          <div class="flex flex-col sm:flex-row items-center justify-between gap-2.5">
+            <div class="flex flex-wrap items-center gap-1.5 justify-center sm:justify-start">
+              <span class="text-[11px] font-semibold text-slate-400 mr-1">마신 양:</span>
+              <button type="button" data-preset="1" class="sim-preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-slate-700 transition cursor-pointer">1잔</button>
+              <button type="button" data-preset="3" class="sim-preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-slate-700 transition cursor-pointer">3잔</button>
+              <button type="button" data-preset="5" class="sim-preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-slate-700 transition cursor-pointer">5잔</button>
+              <button type="button" data-preset="7" class="sim-preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-slate-700 transition cursor-pointer">7잔</button>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="simStage" class="text-[11px] text-amber-200 max-w-[13rem] leading-snug"></span>
+            <button id="manualHoldBtn" type="button"
+              class="w-full sm:w-auto px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-300 hover:to-orange-300 text-slate-950 shadow-[0_0_20px_rgba(251,146,60,0.35)] transition active:scale-95 cursor-pointer">
+              ⏱ 1시간 흐르기
+            </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 하단 시네마틱 자막 오버레이 -->
+        <div class="absolute bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 z-20 w-[94%] max-w-4xl pointer-events-none">
+          <div class="bg-slate-950/90 border border-slate-800/90 backdrop-blur-md rounded-xl px-4 sm:px-6 py-2.5 sm:py-3 text-center shadow-2xl">
+            <p id="subtitleText" class="text-xs sm:text-sm md:text-base font-medium text-slate-100 leading-relaxed">
+              시작 버튼을 누르면 실시간 3D 애니메이션이 재생됩니다.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 하단 플레이어 타임라인 및 컨트롤 바 -->
+      <div class="bg-slate-950 border-t border-slate-800/90 px-4 sm:px-6 py-3 flex flex-col gap-2.5 z-20">
+        <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+          <div id="sceneProgressBar" class="h-full bg-gradient-to-r from-amber-400 via-rose-400 to-sky-400 transition-all duration-150" style="width: 0%;"></div>
+        </div>
+
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <button id="prevSceneBtn" type="button"
+              class="p-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 transition disabled:opacity-40 cursor-pointer"
+              title="이전 씬">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+              </svg>
+            </button>
+
+            <button id="playPauseBtn" type="button"
+              class="px-4 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm flex items-center gap-1.5 transition cursor-pointer">
+              <svg id="iconPlay" class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+              <svg id="iconPause" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+              <span id="playPauseLabel">재생</span>
+            </button>
+
+            <button id="nextSceneBtn" type="button"
+              class="p-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-200 border border-slate-700 transition disabled:opacity-40 cursor-pointer"
+              title="다음 씬">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/>
+              </svg>
+            </button>
+
+            <button id="replayNarrationBtn" type="button"
+              class="ml-1 px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 text-xs flex items-center gap-1.5 transition cursor-pointer"
+              title="현재 장면 다시 듣기">
+              <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+              </svg>
+              <span class="hidden sm:inline">다시 듣기</span>
+            </button>
+          </div>
+
+          <div class="flex items-center gap-3 text-xs text-slate-400">
+            <span class="hidden md:inline">이전 편: <strong class="text-slate-300">2편 간의 분해 공장</strong></span>
+            <span class="font-mono-tech font-bold text-slate-200 bg-slate-900 px-2.5 py-1 rounded-md border border-slate-700">
+              <span id="currentSceneCounter">1</span> / 5
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    /**
+     * =========================================================================
+     * 3편: 온몸으로 퍼지는 에탄올 — 폐·뇌·소뇌·전정기관·장 (True 3D Three.js)
+     * 간정맥→우심장→폐(날숨·음주 측정) · 좌심장→뇌(GABA·NMDA) · 소뇌·반고리관 · 장 수분 흡수 · 전신 시뮬레이터
+     * =========================================================================
+     */
+    const SCENES = [
+      {
+        id: 0,
+        num: "SCENE 01",
+        title: "간에서 폐까지: 날숨으로 나가는 에탄올",
+        badgeText: "간정맥 → 아래대정맥 → 우심방·우심실 → 폐동맥 → 폐",
+        badgeClass: "bg-sky-500/20 border-sky-400/40 text-sky-200",
+        camInfo: "3D CAM: HEPATIC VEIN · RIGHT HEART · ALVEOLUS",
+        cameraTarget: { theta: 0.05, phi: 1.42, radius: 14.8, targetX: 0.3, targetY: 1.0, targetZ: 0 },
+        cardTitle: "음주 측정의 원리",
+        cardColor: "text-sky-300",
+        cardBody: "간에서 다 분해되지 못한 에탄올은 간정맥과 아래대정맥을 거쳐 우심방·우심실로 들어가고, 폐동맥을 타고 폐에 도착합니다. 폐포에서 일부가 공기 중으로 확산되어 날숨으로 나가는데, 날숨 속 농도가 혈중농도의 약 2100분의 1이라는 점을 이용해 음주 측정을 합니다.",
+        durationMs: 18000,
+        subtitleHtml: "에탄올은 <span class='text-violet-300 font-bold'>간정맥 → 아래대정맥 → 우심장 → 폐동맥</span>을 거쳐 폐에 닿고, 폐포에서 일부가 <span class='text-sky-300 font-bold'>날숨</span>으로 나가 <span class='text-amber-300 font-bold'>음주 측정</span>에 쓰입니다.",
+        narrationText: "간에서 미처 분해되지 못한 에탄올은 간정맥과 아래대정맥을 거쳐 우심방과 우심실로 들어가고, 폐동맥을 타고 폐에 도착합니다. 폐포에서는 에탄올 일부가 공기 중으로 확산되어 날숨으로 빠져나갑니다. 날숨 속 알코올 농도는 혈중 농도의 약 이천백분의 일로 거의 일정해서, 음주 측정기는 이 원리로 혈중알코올농도를 추정합니다."
+      },
+      {
+        id: 1,
+        num: "SCENE 02",
+        title: "좌심장에서 뇌로: 억제는 강하게, 흥분은 약하게",
+        badgeText: "GABA-A 수용체 작용 증강 · NMDA 수용체 억제",
+        badgeClass: "bg-violet-500/20 border-violet-400/45 text-violet-200",
+        camInfo: "3D CAM: LEFT HEART · AORTA · NEURONAL MEMBRANE",
+        cameraTarget: { theta: 0.2, phi: 1.36, radius: 13.8, targetX: 0.3, targetY: 0.9, targetZ: 0 },
+        cardTitle: "왜 판단력이 흐려질까",
+        cardColor: "text-violet-300",
+        cardBody: "폐정맥 → 좌심방 → 좌심실 → 대동맥을 거쳐 온몸으로 퍼진 에탄올은 혈액-뇌 장벽을 쉽게 지나 뇌에 닿습니다. 억제성 GABA-A 수용체의 Cl⁻ 유입을 늘리고, 흥분성 NMDA 수용체는 억제해 신경 활동 전체를 가라앉힙니다. 먼저 판단·억제를 맡는 이마엽 기능이 떨어집니다.",
+        durationMs: 18000,
+        subtitleHtml: "<span class='text-rose-300 font-bold'>좌심실 → 대동맥</span>으로 퍼진 에탄올이 뇌에서 <span class='text-emerald-300 font-bold'>GABA-A(억제)</span>는 키우고 <span class='text-sky-300 font-bold'>NMDA(흥분)</span>는 막아 판단력과 반응이 둔해집니다.",
+        narrationText: "폐를 지난 혈액은 폐정맥을 거쳐 좌심방과 좌심실로 들어가고, 대동맥을 따라 온몸으로 퍼집니다. 에탄올은 혈액뇌장벽을 쉽게 통과해 뇌에 닿습니다. 뇌에서 에탄올은 억제성 가바 에이 수용체의 염화 이온 유입을 늘리고, 흥분성 엔엠디에이 수용체는 억제합니다. 그 결과 신경 활동 전체가 가라앉고, 판단과 억제를 맡는 이마엽의 기능이 먼저 떨어집니다."
+      },
+      {
+        id: 2,
+        num: "SCENE 03",
+        title: "소뇌와 전정기관: 비틀거림과 어지러움",
+        badgeText: "소뇌 협응 저하 · 팽대마루 밀도 변화 → 위치성 알코올 안진",
+        badgeClass: "bg-emerald-500/20 border-emerald-400/45 text-emerald-200",
+        camInfo: "3D CAM: CEREBELLUM · SEMICIRCULAR CANALS · EYES",
+        cameraTarget: { theta: -0.2, phi: 1.36, radius: 11.5, targetX: 0.3, targetY: 0.3, targetZ: 0 },
+        cardTitle: "균형을 잃는 두 가지 이유",
+        cardColor: "text-emerald-300",
+        cardBody: "에탄올은 소뇌의 신경 회로를 억제해 협응·균형·말소리를 흐트러뜨립니다. 또 반고리관 팽대마루에 먼저 스며들어 주변 내림프보다 가벼워지게 하므로, 머리 위치만 바꿔도 도는 것처럼 느끼고 눈이 떨리는 안진(위치성 알코올 안진)이 나타납니다.",
+        durationMs: 18000,
+        subtitleHtml: "<span class='text-emerald-300 font-bold'>소뇌</span>가 억제되어 비틀거리고, <span class='text-sky-300 font-bold'>반고리관 팽대마루</span>가 가벼워져 머리만 기울여도 빙글 도는 느낌과 <span class='text-amber-300 font-bold'>안진</span>이 생깁니다.",
+        narrationText: "에탄올은 운동을 조율하는 소뇌의 신경 회로를 억제해서, 걸음이 비틀거리고 손놀림과 말소리가 흐트러지게 합니다. 균형을 감지하는 전정기관도 영향을 받습니다. 에탄올이 반고리관의 팽대마루에 먼저 스며들면 주변 내림프보다 가벼워지는데, 그래서 머리 위치만 바꿔도 몸이 도는 것처럼 느끼고 눈이 떨리는 위치성 알코올 안진이 나타납니다."
+      },
+      {
+        id: 3,
+        num: "SCENE 04",
+        title: "장과 콩팥: 설사와 잦은 소변",
+        badgeText: "소장 Na⁺·물 흡수 감소 · 장운동 변화 · 항이뇨호르몬 억제",
+        badgeClass: "bg-amber-500/20 border-amber-400/45 text-amber-200",
+        camInfo: "3D CAM: SMALL INTESTINE EPITHELIUM · Na⁺/K⁺-ATPase",
+        cameraTarget: { theta: 0.35, phi: 1.3, radius: 12.5, targetX: 0.9, targetY: 0.1, targetZ: 0 },
+        cardTitle: "물이 장 속에 남는 이유",
+        cardColor: "text-amber-300",
+        cardBody: "혈액을 타고 장 점막으로 돌아온 에탄올과 아세트알데하이드는 Na⁺/K⁺-ATPase 등 나트륨 운반을 방해하고 융모와 밀착연접을 손상시켜, 나트륨과 물의 흡수를 줄입니다. 장운동도 달라져 물이 많은 내용물이 빨리 내려가 설사가 생깁니다. 콩팥에서는 항이뇨호르몬(바소프레신) 분비가 억제되어 소변이 늘어납니다.",
+        durationMs: 18000,
+        subtitleHtml: "에탄올이 <span class='text-amber-300 font-bold'>Na⁺/K⁺-ATPase</span>와 융모를 방해해 <span class='text-sky-300 font-bold'>물 흡수</span>가 줄고 장운동이 변해 <span class='text-rose-300 font-bold'>설사</span>가, 항이뇨호르몬 억제로 <span class='text-violet-300 font-bold'>잦은 소변</span>이 생깁니다.",
+        narrationText: "혈액을 타고 장 점막으로 돌아온 에탄올과 아세트알데하이드는 나트륨 칼륨 펌프 같은 나트륨 운반을 방해하고, 융모와 세포 사이 밀착연접을 손상시킵니다. 나트륨이 흡수되지 못하면 물도 따라 들어가지 못해 장 속에 남지요. 장운동까지 달라져 물이 많은 내용물이 빨리 내려가면 설사가 됩니다. 콩팥에서는 항이뇨호르몬 분비가 억제되어 소변이 늘고, 몸은 더 빨리 탈수됩니다."
+      },
+      {
+        id: 4,
+        num: "SCENE 05",
+        title: "전신 영향 시뮬레이터: 몇 잔이면 어디까지",
+        badgeText: "혈중알코올농도별 뇌·소뇌·폐·장·콩팥 반응 (70 kg 성인 예시)",
+        badgeClass: "bg-amber-500/25 border-amber-400/50 text-amber-200",
+        camInfo: "3D CAM: INTERACTIVE 360° · WHOLE BODY",
+        cameraTarget: { theta: 0.1, phi: 1.4, radius: 14.0, targetX: 0, targetY: -1.0, targetZ: 0 },
+        cardTitle: "잔 수에 따라 달라지는 몸",
+        cardColor: "text-amber-300",
+        cardBody: "잔 수를 골라 혈중알코올농도에 따라 뇌(판단), 소뇌(균형), 폐(날숨 알코올), 장(물 흡수), 콩팥(소변)이 어떻게 반응하는지 보세요. '1시간 흐르기'를 누르면 시간당 약 0.015%씩 줄어듭니다. 숫자와 증상 구간은 개인차가 큰 대략적인 예시입니다.",
+        durationMs: 999999,
+        subtitleHtml: "<span class='text-amber-300 font-bold'>잔 수</span>를 고르면 장기별 반응이 바뀌고, <span class='text-sky-300 font-bold'>1시간 흐르기</span>로 시간당 약 0.015%씩 줄어드는 것을 볼 수 있습니다. 남은 것은 결국 CO₂와 물로 나갑니다.",
+        narrationText: "마지막으로 전신에서 일어나는 변화를 한눈에 확인해 볼까요. 잔 수를 고르면 혈중알코올농도에 따라 뇌의 판단, 소뇌의 균형, 폐의 날숨 알코올, 장의 물 흡수, 콩팥의 소변량이 어떻게 달라지는지 보입니다. 한 시간 흐르기를 누르면 혈중 농도가 시간당 약 영 점 영일오 퍼센트씩 줄어듭니다. 이렇게 분해되고 남은 것은 결국 이산화탄소와 물이 되어 몸 밖으로 나갑니다."
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * 공통 3D 엔진 (흡연의 생화학 시리즈)
+     * - 장면마다 3D 모형 그룹을 바꿔 보여 주는 구조 (EP.build가 그룹 5개를 돌려줌)
+     * - 360° 구면 궤도 카메라 + 줌/패닝, 3D 좌표 → 화면 이름표 투영
+     * =========================================================================
+     */
+    const state = {
+      currentScene: 0,
+      isPlaying: false,
+      hasStarted: false,
+      isMuted: false,
+      sceneElapsedMs: 0,
+      lastFrameTime: performance.now(),
+      cam: {
+        theta: 0, phi: 1.4, radius: 12, targetX: 0, targetY: 0, targetZ: 0,
+        userThetaOffset: 0, userPhiOffset: 0,
+        userZoomMult: 1.0, targetUserZoomMult: 1.0,
+        userPanX: 0, userPanY: 0, targetUserPanX: 0, targetUserPanY: 0,
+        dragMode: null, dragStartX: 0, dragStartY: 0,
+        pinchStartDist: 0, pinchStartZoom: 1.0, pinchCenterX: 0, pinchCenterY: 0
+      },
+      phys: {},
+      sceneTime: 0
+    };
+
+    const dom = {
+      viewport: document.getElementById('viewportContainer'),
+      threeContainer: document.getElementById('threeContainer'),
+      spatialLabelsLayer: document.getElementById('spatialLabelsLayer'),
+      startOverlay: document.getElementById('startOverlay'),
+      startWithVoiceBtn: document.getElementById('startWithVoiceBtn'),
+      startSilentBtn: document.getElementById('startSilentBtn'),
+      resetCameraBtn: document.getElementById('resetCameraBtn'),
+      zoomInBtn: document.getElementById('zoomInBtn'),
+      zoomOutBtn: document.getElementById('zoomOutBtn'),
+      zoomLevelLabel: document.getElementById('zoomLevelLabel'),
+      hudResetViewBtn: document.getElementById('hudResetViewBtn'),
+      muteToggleBtn: document.getElementById('muteToggleBtn'),
+      iconSoundOn: document.getElementById('iconSoundOn'),
+      iconSoundOff: document.getElementById('iconSoundOff'),
+      muteBtnLabel: document.getElementById('muteBtnLabel'),
+      ttsStatusText: document.getElementById('ttsStatusText'),
+      ttsIndicatorDot: document.getElementById('ttsIndicatorDot'),
+      sceneTabs: document.querySelectorAll('.scene-tab'),
+      hudSceneNum: document.getElementById('hudSceneNum'),
+      hudSceneTitle: document.getElementById('hudSceneTitle'),
+      hudSubBadge: document.getElementById('hudSubBadge'),
+      hudCameraInfo: document.getElementById('hudCameraInfo'),
+      telemetryPhaseLabel: document.getElementById('telemetryPhaseLabel'),
+      hudA: document.getElementById('hudA'),
+      hudB: document.getElementById('hudB'),
+      hudBBar: document.getElementById('hudBBar'),
+      hudC: document.getElementById('hudC'),
+      hudCBar: document.getElementById('hudCBar'),
+      floatingCardTitle: document.getElementById('floatingCardTitle'),
+      floatingCardBody: document.getElementById('floatingCardBody'),
+      sceneLegend: document.getElementById('sceneLegend'),
+      simulatorControls: document.getElementById('simulatorControls'),
+      subtitleText: document.getElementById('subtitleText'),
+      sceneProgressBar: document.getElementById('sceneProgressBar'),
+      prevSceneBtn: document.getElementById('prevSceneBtn'),
+      playPauseBtn: document.getElementById('playPauseBtn'),
+      iconPlay: document.getElementById('iconPlay'),
+      iconPause: document.getElementById('iconPause'),
+      playPauseLabel: document.getElementById('playPauseLabel'),
+      nextSceneBtn: document.getElementById('nextSceneBtn'),
+      replayNarrationBtn: document.getElementById('replayNarrationBtn'),
+      currentSceneCounter: document.getElementById('currentSceneCounter')
+    };
+
+    let scene3D, camera3D, renderer3D;
+    let sceneGroups = [];
+    let ambientStars = null;
+
+    /* ---------- 3D 도우미 ---------- */
+    function V(x, y, z) { return new THREE.Vector3(x, y, z); }
+    function stdMat(color, o = {}) {
+      return new THREE.MeshStandardMaterial(Object.assign({
+        color, emissive: color, emissiveIntensity: 0.25, roughness: 0.4, metalness: 0.1
+      }, o));
+    }
+    function glassMat(color, opacity = 0.2, o = {}) {
+      return new THREE.MeshPhysicalMaterial(Object.assign({
+        color, emissive: color, emissiveIntensity: 0.12, roughness: 0.25, clearcoat: 0.6,
+        transparent: true, opacity, depthWrite: false, side: THREE.DoubleSide
+      }, o));
+    }
+    function basic(color, opacity = 1) {
+      return new THREE.MeshBasicMaterial({ color, transparent: opacity < 1, opacity });
+    }
+    function sphere(r, material, seg = 20) { return new THREE.Mesh(new THREE.SphereGeometry(r, seg, seg), material); }
+    function curve(pts) { return new THREE.CatmullRomCurve3(pts.map(p => Array.isArray(p) ? V(p[0], p[1], p[2]) : p)); }
+    function tube(c, r, material, seg = 64) { return new THREE.Mesh(new THREE.TubeGeometry(c, seg, r, 12, false), material); }
+    function cyl(rt, rb, h, material, seg = 20, open = false) { return new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg, 1, open), material); }
+    function lerpTo(cur, target, dt, rate = 0.004) { return cur + (target - cur) * (1 - Math.exp(-dt * rate)); }
+    function clamp01(x) { return Math.max(0, Math.min(1, x)); }
+
+    /* 곡선을 따라 흐르는 입자 묶음 */
+    function makeFlow(parent, crv, count, r, color, speed, o = {}) {
+      const geo = new THREE.SphereGeometry(r, 10, 10);
+      const material = o.material || basic(color, o.opacity || 1);
+      const arr = [];
+      for (let i = 0; i < count; i++) {
+        const m = new THREE.Mesh(geo, material);
+        if (o.squash) m.scale.set(1, 0.45, 1);
+        parent.add(m);
+        arr.push({ mesh: m, t: (i / count + Math.random() * 0.02) % 1, speed: speed * (0.8 + Math.random() * 0.4), curve: crv, jitter: V((Math.random() - .5) * (o.spread || 0), (Math.random() - .5) * (o.spread || 0), (Math.random() - .5) * (o.spread || 0)) });
+      }
+      return arr;
+    }
+    function stepFlow(arr, dt, mult = 1, from = 0, to = 1) {
+      arr.forEach(p => {
+        p.t += (dt / 1000) * p.speed * mult;
+        if (p.t > 1) p.t -= 1;
+        if (p.t < 0) p.t += 1;
+        const u = from + (to - from) * p.t;
+        p.mesh.position.copy(p.curve.getPointAt(Math.min(1, Math.max(0, u)))).add(p.jitter);
+      });
+    }
+
+    function initThree3D() {
+      const rect = dom.viewport.getBoundingClientRect();
+      const width = rect.width || 960;
+      const height = rect.height || 540;
+
+      scene3D = new THREE.Scene();
+      scene3D.fog = new THREE.FogExp2(0x050508, 0.03);
+      camera3D = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
+
+      renderer3D = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
+      renderer3D.setSize(width, height);
+      renderer3D.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer3D.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer3D.toneMappingExposure = 1.15;
+      renderer3D.setClearColor(0x050508);
+      dom.threeContainer.appendChild(renderer3D.domElement);
+
+      scene3D.add(new THREE.AmbientLight(0x2a2438, 1.5));
+      const key = new THREE.DirectionalLight(0xfff1dc, 1.6); key.position.set(6, 9, 8); scene3D.add(key);
+      const rim = new THREE.DirectionalLight(0xf59e0b, 0.9); rim.position.set(-7, 4, -8); scene3D.add(rim);
+      const fill = new THREE.DirectionalLight(0x38bdf8, 0.5); fill.position.set(0, -8, 4); scene3D.add(fill);
+
+      const grid = new THREE.Group();
+      grid.position.y = -3.9;
+      [2.4, 3.8, 5.2].forEach((r, i) => {
+        const ring = new THREE.Mesh(new THREE.RingGeometry(r - 0.02, r + 0.02, 64),
+          new THREE.MeshBasicMaterial({ color: 0xf59e0b, transparent: true, opacity: 0.18 - i * 0.04, side: THREE.DoubleSide }));
+        ring.rotation.x = -Math.PI / 2;
+        grid.add(ring);
+      });
+      scene3D.add(grid);
+
+      const n = 260, g = new THREE.BufferGeometry(), pos = new Float32Array(n * 3);
+      for (let i = 0; i < n * 3; i++) pos[i] = (Math.random() - 0.5) * 22;
+      g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      ambientStars = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xfcd34d, size: 0.06, transparent: true, opacity: 0.35 }));
+      scene3D.add(ambientStars);
+
+      sceneGroups = EP.build(scene3D);
+      sceneGroups.forEach((g, i) => { g.userData.k = i === 0 ? 1 : 0; g.visible = i === 0; scene3D.add(g); });
+      initSpatialLabels();
+      window.addEventListener('resize', onViewportResize);
+    }
+
+    function onViewportResize() {
+      if (!renderer3D || !camera3D) return;
+      const rect = dom.viewport.getBoundingClientRect();
+      const width = rect.width || 960;
+      const height = rect.height || 540;
+      camera3D.aspect = width / height;
+      camera3D.updateProjectionMatrix();
+      renderer3D.setSize(width, height);
+    }
+
+    /* =========================================================================
+     * 3편 3D 모형과 물리
+     * ========================================================================= */
+    const EP = (() => {
+      const M = {};
+      const P = state.phys;
+      Object.assign(P, { bac: 0.03, balance: 20, water: 90, phase: 'READY', drunk: false });
+      const ETOH = 0x67e8f9;
+      const SIM = { bac: 0.014, glasses: 1 };
+
+      /* ---------- 공통: 심장 4방 ---------- */
+      function buildHeart(parent, pos, sc) {
+        const h = new THREE.Group(); h.position.copy(pos); h.scale.setScalar(sc);
+        const R = stdMat(0x2563eb, { emissiveIntensity: 0.3, transparent: true, opacity: 0.8 });
+        const L = stdMat(0xdc2626, { emissiveIntensity: 0.3, transparent: true, opacity: 0.8 });
+        const ra = sphere(0.45, R), rv = sphere(0.55, R), la = sphere(0.42, L), lv = sphere(0.6, L);
+        ra.position.set(-0.45, 0.45, 0.1); rv.position.set(-0.35, -0.35, 0.25); la.position.set(0.45, 0.5, -0.1); lv.position.set(0.35, -0.35, -0.05);
+        h.add(ra, rv, la, lv);
+        parent.add(h);
+        h.updateMatrix();
+        const w = v => v.clone().applyMatrix4(h.matrix);
+        return { grp: h, ra: w(ra.position), rv: w(rv.position), la: w(la.position), lv: w(lv.position), phase: 0, R, L };
+      }
+      function beat(H, dt, bpm) {
+        H.phase += (dt / 1000) * (bpm / 60) * Math.PI * 2;
+        const p = Math.pow(Math.max(0, Math.sin(H.phase)), 4);
+        H.grp.scale.setScalar(H.grp.userData.base * (1 + p * 0.08));
+        H.R.emissiveIntensity = H.L.emissiveIntensity = 0.25 + p * 0.5;
+      }
+
+      /* ---------- (0) 간 → 우심장 → 폐 → 날숨 ---------- */
+      function buildLungRoute() {
+        const g = new THREE.Group();
+        g.userData.scenes = [0];
+        const livMat = stdMat(0x9a3412, { emissiveIntensity: 0.2 });
+        const liv = sphere(1, livMat, 28); liv.scale.set(1.5, 0.85, 0.9); liv.position.set(-3.6, -2.4, 0); g.add(liv);
+        M.h0 = buildHeart(g, V(-1.4, 0.3, 0), 1.2); M.h0.grp.userData.base = 1.2;
+        const veinMat = stdMat(0x2563eb, { emissiveIntensity: 0.3, transparent: true, opacity: 0.7 });
+        const artMat = stdMat(0xdc2626, { emissiveIntensity: 0.3, transparent: true, opacity: 0.7 });
+        const hv = curve([[-3.2, -1.8, 0], [-2.6, -1.4, 0.1], [-2.3, -0.6, 0.15], [M.h0.ra.x, M.h0.ra.y - 0.1, M.h0.ra.z]]);
+        const pa = curve([[M.h0.rv.x, M.h0.rv.y, M.h0.rv.z + 0.3], [-1.0, 1.2, 0.5], [0.4, 1.7, 0.4], [1.6, 1.4, 0.2]]);
+        const pv = curve([[1.6, 0.9, -0.3], [0.5, 0.9, -0.4], [M.h0.la.x + 0.2, M.h0.la.y, M.h0.la.z]]);
+        g.add(tube(hv, 0.22, veinMat, 40), tube(pa, 0.18, veinMat, 40), tube(pv, 0.16, artMat, 30));
+        M.hvF = makeFlow(g, hv, 12, 0.07, ETOH, 0.3);
+        M.paF = makeFlow(g, pa, 12, 0.07, ETOH, 0.3);
+        M.pvF = makeFlow(g, pv, 8, 0.07, ETOH, 0.3);
+        const lung = sphere(1, glassMat(0xfda4af, 0.14), 28); lung.scale.set(1.6, 2.1, 1.1); lung.position.set(2.4, 1.0, 0); g.add(lung);
+        M.alv = sphere(0.9, glassMat(0x7dd3fc, 0.3, { emissiveIntensity: 0.3 }), 28); M.alv.position.set(2.5, 1.0, 0.4); g.add(M.alv);
+        const airway = curve([[2.5, 1.9, 0.4], [2.6, 3.0, 0.3], [2.9, 4.0, 0.2]]);
+        g.add(tube(airway, 0.16, glassMat(0xfda4af, 0.4), 20));
+        M.exh = makeFlow(g, curve([[2.5, 1.0, 0.4], [2.55, 2.2, 0.4], [2.7, 3.2, 0.3], [3.4, 4.3, 0.2], [4.3, 4.6, 0.2]]), 14, 0.07, ETOH, 0.28, { spread: 0.15 });
+        // 음주 측정기
+        const meter = new THREE.Group(); meter.position.set(4.7, 3.9, 0.2);
+        const body = new THREE.Mesh(new THREE.BoxGeometry(0.7, 1.3, 0.35), stdMat(0x1e293b, { emissiveIntensity: 0.1 }));
+        M.meterScreen = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.3), new THREE.MeshBasicMaterial({ color: 0x22c55e }));
+        M.meterScreen.position.set(0, 0.25, 0.18);
+        meter.add(body, M.meterScreen); g.add(meter);
+        return g;
+      }
+
+      /* ---------- 공통: 5량체 수용체 ---------- */
+      function pentamer(colors, scale) {
+        const grp = new THREE.Group(), subs = [];
+        colors.forEach((c, k) => {
+          const pv = new THREE.Group(); pv.rotation.y = -k * Math.PI * 2 / 5;
+          const m = cyl(0.28 * scale, 0.32 * scale, 2.1 * scale, stdMat(c, { emissiveIntensity: 0.3 }), 16);
+          m.position.x = 0.45 * scale; pv.add(m); grp.add(pv); subs.push(m);
+        });
+        return { grp, subs };
+      }
+      function membrane(parent, w, d, y) {
+        const n = Math.round(w * 2.4) * Math.round(d * 2.4) * 2;
+        const im = new THREE.InstancedMesh(new THREE.SphereGeometry(0.1, 6, 6), stdMat(0x64748b, { emissiveIntensity: 0.12 }), n);
+        const o = new THREE.Object3D(); let k = 0;
+        for (let x = 0; x < Math.round(w * 2.4); x++) for (let z = 0; z < Math.round(d * 2.4); z++) for (let s = 0; s < 2; s++) { o.position.set(-w / 2 + x / 2.4, y + (s ? 0.38 : -0.38), -d / 2 + z / 2.4); o.updateMatrix(); im.setMatrixAt(k++, o.matrix); }
+        parent.add(im);
+        const core = new THREE.Mesh(new THREE.BoxGeometry(w, 0.56, d), glassMat(0xfde68a, 0.1)); core.position.y = y; parent.add(core);
+      }
+
+      /* ---------- (1) 좌심장 → 대동맥 → 뇌 · GABA-A/NMDA ---------- */
+      function buildBrain() {
+        const g = new THREE.Group();
+        g.userData.scenes = [1];
+        M.h1 = buildHeart(g, V(-3.9, -1.6, 0), 0.9); M.h1.grp.userData.base = 0.9;
+        const ao = curve([[M.h1.lv.x, M.h1.lv.y + 0.3, M.h1.lv.z], [-3.6, -0.4, 0], [-3.4, 0.8, 0], [-3.3, 1.6, 0]]);
+        g.add(tube(ao, 0.15, stdMat(0xdc2626, { emissiveIntensity: 0.3, transparent: true, opacity: 0.7 }), 30));
+        M.aoF = makeFlow(g, ao, 10, 0.07, ETOH, 0.3);
+        M.brainMat = glassMat(0xf9a8d4, 0.3, { emissiveIntensity: 0.25 });
+        const br = sphere(1, M.brainMat, 32); br.scale.set(1.4, 1.0, 1.1); br.position.set(-3.3, 2.6, 0); g.add(br);
+        M.pfc = sphere(0.35, stdMat(0xf472b6, { emissiveIntensity: 0.6 }), 16); M.pfc.position.set(-2.2, 2.9, 0.4); g.add(M.pfc);
+        // 신경세포막 확대
+        const mx = 1.6;
+        const mg = new THREE.Group(); mg.position.set(mx, 0, 0); g.add(mg);
+        membrane(mg, 5.6, 3.2, 0);
+        M.gaba = pentamer([0x22c55e, 0x16a34a, 0x22c55e, 0x16a34a, 0x4ade80], 0.9); M.gaba.grp.position.set(-1.3, 0, 0); mg.add(M.gaba.grp);
+        M.nmda = pentamer([0x3b82f6, 0x2563eb, 0x3b82f6, 0x2563eb, 0x60a5fa], 0.9); M.nmda.grp.position.set(1.5, 0, 0); mg.add(M.nmda.grp);
+        M.cl = [];
+        for (let i = 0; i < 22; i++) { const m = sphere(0.08, new THREE.MeshBasicMaterial({ color: 0x86efac }), 8); mg.add(m); M.cl.push({ m, t: Math.random(), ox: (Math.random() - .5) * 1.6, oz: (Math.random() - .5) * 1.6 }); }
+        M.na = [];
+        for (let i = 0; i < 12; i++) { const m = sphere(0.08, new THREE.MeshBasicMaterial({ color: 0x93c5fd }), 8); mg.add(m); M.na.push({ m, ph: Math.random() * 6, ox: (Math.random() - .5) * 1.4, oz: (Math.random() - .5) * 1.4 }); }
+        M.etohB = [];
+        for (let i = 0; i < 10; i++) { const m = sphere(0.07, new THREE.MeshBasicMaterial({ color: ETOH }), 8); mg.add(m); M.etohB.push({ m, a: Math.random() * 6.28, r: 0.9 + Math.random() * 0.5, y: Math.random() * 1.2 - 0.6, k: i % 2 }); }
+        const xMat = new THREE.MeshBasicMaterial({ color: 0xef4444 });
+        M.xMark = new THREE.Group();
+        [0.78, -0.78].forEach(r => { const b = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.12, 0.12), xMat); b.rotation.z = r; M.xMark.add(b); });
+        M.xMark.position.set(1.5, 1.7, 0.4); mg.add(M.xMark);
+        return g;
+      }
+
+      /* ---------- (2) 소뇌 · 반고리관 · 눈 ---------- */
+      function buildBalance() {
+        const g = new THREE.Group();
+        g.userData.scenes = [2];
+        // 소뇌 (엽 주름)
+        M.cbl = new THREE.Group(); M.cbl.position.set(-2.8, 0.6, 0);
+        const cMat = stdMat(0xf9a8d4, { emissiveIntensity: 0.25, transparent: true, opacity: 0.85 });
+        for (let i = 0; i < 9; i++) {
+          const f = new THREE.Mesh(new THREE.TorusGeometry(1.2 - Math.abs(i - 4) * 0.08, 0.12, 8, 30, Math.PI), cMat);
+          f.position.z = -0.9 + i * 0.22; f.scale.set(1.1, 0.8, 1); M.cbl.add(f);
+        }
+        const stem = cyl(0.25, 0.2, 1.4, cMat, 12); stem.position.set(0.1, -0.6, 0); M.cbl.add(stem);
+        M.cblMat = cMat;
+        g.add(M.cbl);
+        M.purk = [];
+        for (let i = 0; i < 8; i++) { const m = sphere(0.07, new THREE.MeshBasicMaterial({ color: 0xfde047 }), 8); g.add(m); M.purk.push({ m, ph: Math.random() * 6, a: i / 8 * Math.PI }); }
+        // 반고리관 3개 + 팽대마루
+        M.canals = new THREE.Group(); M.canals.position.set(1.2, 0.9, 0);
+        const canMat = glassMat(0xa5f3fc, 0.4, { emissiveIntensity: 0.3 });
+        const rots = [[0, 0, 0], [Math.PI / 2, 0, 0], [0, Math.PI / 2, 0]];
+        rots.forEach(r => { const t = new THREE.Mesh(new THREE.TorusGeometry(0.85, 0.09, 10, 40), canMat); t.rotation.set(r[0], r[1], r[2]); M.canals.add(t); });
+        const vest = sphere(0.45, canMat, 20); vest.position.set(-0.9, -0.6, 0); M.canals.add(vest);
+        M.cupula = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.45, 12), stdMat(0xfbbf24, { emissiveIntensity: 0.6 }));
+        M.cupula.position.set(0.85, 0, 0); M.canals.add(M.cupula);
+        g.add(M.canals);
+        M.endo = [];
+        for (let i = 0; i < 16; i++) { const m = sphere(0.05, new THREE.MeshBasicMaterial({ color: ETOH }), 6); M.canals.add(m); M.endo.push({ m, a: Math.random() * 6.28 }); }
+        // 눈 (안진)
+        M.eyes = [];
+        [-0.55, 0.55].forEach(x => {
+          const e = new THREE.Group(); e.position.set(3.6 + x, -1.6, 0.6);
+          const ball = sphere(0.42, stdMat(0xf8fafc, { emissiveIntensity: 0.15 }), 20);
+          const iris = sphere(0.18, stdMat(0x0ea5e9, { emissiveIntensity: 0.4 }), 14); iris.position.z = 0.32;
+          const pup = sphere(0.09, new THREE.MeshBasicMaterial({ color: 0x020617 }), 10); pup.position.z = 0.42;
+          const ir = new THREE.Group(); ir.add(iris, pup);
+          e.add(ball, ir); g.add(e); M.eyes.push(ir);
+        });
+        // 비틀거리는 사람
+        M.person = new THREE.Group(); M.person.position.set(-0.6, -2.6, 0.5);
+        const pm = stdMat(0x94a3b8, { emissiveIntensity: 0.2 });
+        const head = sphere(0.22, pm, 14); head.position.y = 1.55;
+        const torso = cyl(0.18, 0.2, 0.8, pm, 12); torso.position.y = 1.0;
+        const l1 = cyl(0.07, 0.07, 0.75, pm, 8); l1.position.set(-0.1, 0.38, 0);
+        const l2 = cyl(0.07, 0.07, 0.75, pm, 8); l2.position.set(0.1, 0.38, 0);
+        M.person.add(head, torso, l1, l2); g.add(M.person);
+        return g;
+      }
+
+      /* ---------- (3) 장 상피 · Na⁺/K⁺-ATPase · 물 ---------- */
+      function buildGut() {
+        const g = new THREE.Group();
+        g.userData.scenes = [3];
+        const cells = [];
+        const cMat = stdMat(0xfda4af, { emissiveIntensity: 0.15, transparent: true, opacity: 0.7 });
+        for (let i = 0; i < 8; i++) {
+          const c = new THREE.Mesh(new THREE.BoxGeometry(0.8, 1.6, 2.4), cMat);
+          c.position.set(-3.2 + i * 0.9, 0, 0); g.add(c); cells.push(c);
+          for (let k = 0; k < 5; k++) { const mv = cyl(0.04, 0.04, 0.3, cMat, 6); mv.position.set(-3.2 + i * 0.9 - 0.3 + k * 0.15, 0.95, 0); g.add(mv); }
+        }
+        M.pumps = [];
+        for (let i = 0; i < 8; i++) {
+          const p = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.06, 8, 16), stdMat(0xf59e0b, { emissiveIntensity: 0.6 }));
+          p.position.set(-3.2 + i * 0.9, -0.82, 0.7); g.add(p); M.pumps.push(p);
+        }
+        const cap = tube(curve([[-4, -1.8, 0], [0, -1.9, 0.3], [4, -1.8, 0]]), 0.22, glassMat(0xdc2626, 0.45, { emissiveIntensity: 0.3 }), 40);
+        g.add(cap);
+        M.water = [];
+        for (let i = 0; i < 50; i++) { const m = sphere(0.075, new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.85 }), 8); g.add(m); M.water.push({ m, t: Math.random(), x: -3.6 + Math.random() * 7.2, z: (Math.random() - .5) * 2, ok: true }); }
+        M.naI = [];
+        for (let i = 0; i < 20; i++) { const m = sphere(0.06, new THREE.MeshBasicMaterial({ color: 0xfde047 }), 8); g.add(m); M.naI.push({ m, t: Math.random(), x: -3.6 + Math.random() * 7.2, z: (Math.random() - .5) * 2 }); }
+        M.lumen = [];
+        for (let i = 0; i < 40; i++) { const m = sphere(0.075, new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.85 }), 8); g.add(m); M.lumen.push({ m, x: -4 + Math.random() * 8, y: 1.4 + Math.random() * 1.4, z: (Math.random() - .5) * 2 }); }
+        M.etG = [];
+        for (let i = 0; i < 12; i++) { const m = sphere(0.065, new THREE.MeshBasicMaterial({ color: ETOH }), 8); g.add(m); M.etG.push({ m, t: Math.random(), x: -3.6 + Math.random() * 7.2 }); }
+        // 콩팥 (작게)
+        const kid = sphere(1, stdMat(0x9f1239, { emissiveIntensity: 0.2 }), 24); kid.scale.set(0.45, 0.75, 0.35); kid.position.set(4.8, 1.8, -0.5); g.add(kid);
+        M.urine = makeFlow(g, curve([[4.8, 1.0, -0.4], [4.9, 0.0, -0.3], [5.0, -1.2, -0.2]]), 8, 0.06, 0xfde68a, 0.4);
+        return g;
+      }
+
+      /* ---------- (4) 전신 시뮬레이터 ---------- */
+      function buildSim() {
+        const g = new THREE.Group();
+        g.userData.scenes = [4];
+        M.body = new THREE.Group(); M.body.position.set(-1.2, -2.6, 0);
+        const skin = glassMat(0xcbd5e1, 0.12);
+        const head = sphere(0.75, skin, 24); head.position.y = 5.3;
+        const torso = cyl(1.1, 0.9, 3.0, skin, 24); torso.position.y = 3.2;
+        const lg1 = cyl(0.32, 0.28, 2.2, skin, 12); lg1.position.set(-0.45, 0.8, 0);
+        const lg2 = cyl(0.32, 0.28, 2.2, skin, 12); lg2.position.set(0.45, 0.8, 0);
+        M.body.add(head, torso, lg1, lg2);
+        const org = (c, r, x, y, sx = 1, sy = 1) => { const m = sphere(r, stdMat(c, { emissiveIntensity: 0.3, transparent: true, opacity: 0.9 }), 18); m.position.set(x, y, 0.2); m.scale.set(sx, sy, 1); M.body.add(m); return m; };
+        M.o = {
+          brain: org(0xf9a8d4, 0.5, 0, 5.45, 1.1, 0.8),
+          cbl: org(0xf472b6, 0.25, 0, 4.95, 1.2, 0.7),
+          lung: org(0x7dd3fc, 0.55, -0.1, 4.0, 1.4, 1),
+          liver: org(0x9a3412, 0.45, 0.3, 3.2, 1.4, 0.8),
+          gut: org(0xfda4af, 0.55, 0, 2.3, 1.3, 0.8),
+          kid: org(0x9f1239, 0.18, 0.55, 2.8, 0.7, 1)
+        };
+        g.add(M.body);
+        M.breath = makeFlow(g, curve([[-1.2, 2.9, 0.6], [-0.6, 3.4, 0.8], [0.4, 3.6, 1.0]]), 10, 0.06, ETOH, 0.3, { spread: 0.1 });
+        return g;
+      }
+
+      /* ---------- 업데이트 ---------- */
+      function update(dt, now, sc) {
+        const s = dt / 1000;
+        if (sc === 0 || sceneGroups[0].visible) {
+          beat(M.h0, dt, 76);
+          stepFlow(M.hvF, dt, 1); stepFlow(M.paF, dt, 1); stepFlow(M.pvF, dt, 1); stepFlow(M.exh, dt, 1);
+          M.alv.scale.setScalar(1 + Math.sin(now * 0.0015) * 0.08);
+          const blink = Math.sin(now * 0.005) > 0;
+          M.meterScreen.material.color.setHex(blink ? 0xfbbf24 : 0x22c55e);
+          if (sc === 0) { P.phase = 'BREATH'; P.bac = 0.03; P.balance = lerpTo(P.balance, 15, dt); P.water = lerpTo(P.water, 95, dt); P.drunk = false; }
+        }
+        if (sc === 1 || sceneGroups[1].visible) {
+          beat(M.h1, dt, 78);
+          stepFlow(M.aoF, dt, 1);
+          M.cl.forEach(c => { c.t += s * 0.7; if (c.t > 1) c.t = 0; const f = c.t < 0.4 ? 1 - c.t / 0.4 : (c.t > 0.6 ? (c.t - 0.6) / 0.4 : 0); c.m.position.set(-1.3 + c.ox * f, 2.2 - c.t * 4.4, c.oz * f); });
+          M.na.forEach(n => { n.ph += s * 2; n.m.position.set(1.5 + n.ox, 1.7 + Math.abs(Math.sin(n.ph)) * 0.4, n.oz); });
+          M.etohB.forEach(e => { e.a += s * 0.8; const cx = e.k ? 1.5 : -1.3; e.m.position.set(cx + Math.cos(e.a) * e.r, e.y, Math.sin(e.a) * e.r); });
+          M.gaba.subs.forEach(m => { m.position.x = 0.45 * 0.9 + 0.12 + Math.sin(now * 0.004) * 0.02; m.material.emissiveIntensity = 0.6; });
+          M.nmda.subs.forEach(m => { m.position.x = 0.45 * 0.9 - 0.03; m.material.emissiveIntensity = 0.15; });
+          M.xMark.rotation.y += s;
+          M.pfc.material.emissiveIntensity = 0.3 + 0.2 * Math.sin(now * 0.002);
+          if (sc === 1) { P.phase = 'BRAIN'; P.bac = 0.05; P.balance = lerpTo(P.balance, 30, dt); P.drunk = true; }
+        }
+        if (sc === 2 || sceneGroups[2].visible) {
+          const t = state.sceneTime / 1000;
+          M.cbl.rotation.z = Math.sin(t * 1.3) * 0.05;
+          M.cblMat.emissiveIntensity = 0.2 + 0.1 * Math.sin(t * 3);
+          M.purk.forEach(p => { p.ph += s * (1 + Math.random()); p.m.position.set(-2.8 + Math.cos(p.a) * 1.25, 0.6 + Math.sin(p.a) * 0.95, -0.2 + Math.sin(p.ph) * 0.6); p.m.visible = Math.sin(p.ph * 2) > 0.2; });
+          const defl = Math.sin(t * 0.9) * 0.6;
+          M.cupula.rotation.z = defl;
+          M.canals.rotation.z = Math.sin(t * 0.5) * 0.15;
+          M.endo.forEach(e => { e.a += s * 0.6 * Math.sign(defl || 1); e.m.position.set(Math.cos(e.a) * 0.85, Math.sin(e.a) * 0.85, 0); });
+          const nys = (t * 2.2) % 1;
+          const ex = nys < 0.8 ? -0.25 + nys / 0.8 * 0.5 : 0.25 - (nys - 0.8) / 0.2 * 0.5;  // 느린 움직임 + 빠른 되돌림
+          M.eyes.forEach(ir => { ir.rotation.y = ex; });
+          M.person.rotation.z = Math.sin(t * 1.1) * 0.22; M.person.position.x = -0.6 + Math.sin(t * 0.7) * 0.3;
+          if (sc === 2) { P.phase = 'BALANCE'; P.bac = 0.08; P.balance = lerpTo(P.balance, 70, dt, 0.002); P.drunk = true; }
+        }
+        if (sc === 3 || sceneGroups[3].visible) {
+          const drunk = Math.floor(state.sceneTime / 7000) % 2 === 1;
+          P.drunk = drunk;
+          const absorb = drunk ? 0.35 : 1;
+          M.pumps.forEach((p, i) => { p.rotation.z += s * (drunk ? 0.6 : 4); p.material.emissiveIntensity = drunk ? 0.15 : 0.6; });
+          M.water.forEach((w, i) => {
+            const on = i < Math.round(M.water.length * absorb);
+            w.m.visible = on;
+            w.t += s * 0.35; if (w.t > 1) { w.t = 0; w.x = -3.6 + Math.random() * 7.2; }
+            w.m.position.set(w.x, 1.3 - w.t * 3.0, w.z);
+          });
+          M.naI.forEach((n, i) => { n.m.visible = i < Math.round(M.naI.length * absorb); n.t += s * 0.45; if (n.t > 1) n.t = 0; n.m.position.set(n.x, 1.2 - n.t * 2.9, n.z); });
+          const flow = drunk ? 1.8 : 0.4;
+          M.lumen.forEach((l, i) => { l.x += s * flow; if (l.x > 4) l.x = -4; l.m.visible = drunk || i < 14; l.m.position.set(l.x, l.y + Math.sin(l.x * 2 + now * 0.003) * 0.15, l.z); });
+          M.etG.forEach(e => { e.t += s * 0.3; if (e.t > 1) e.t = 0; e.m.visible = drunk; e.m.position.set(e.x, -1.8 + e.t * 2.2, 0.5); });
+          stepFlow(M.urine, dt, drunk ? 1.6 : 0.4);
+          if (sc === 3) { P.phase = drunk ? 'ALCOHOL' : 'NORMAL'; P.water = lerpTo(P.water, drunk ? 40 : 95, dt, 0.003); P.bac = drunk ? 0.08 : 0; P.balance = lerpTo(P.balance, drunk ? 60 : 0, dt, 0.003); }
+        }
+        if (sc === 4 || sceneGroups[4].visible) updateSim(dt, now, sc === 4);
+      }
+
+      function updateSim(dt, now, active) {
+        const b = SIM.bac, t = now / 1000;
+        if (active) {
+          P.bac = lerpTo(P.bac, b, dt, 0.004);
+          P.balance = lerpTo(P.balance, Math.min(100, b / 0.15 * 100), dt, 0.004);
+          P.water = lerpTo(P.water, Math.max(30, 100 - b / 0.1 * 50), dt, 0.004);
+          P.drunk = b >= 0.05;
+          P.phase = b < 0.03 ? 'MILD' : b < 0.08 ? 'IMPAIRED' : b < 0.15 ? 'ATAXIA' : 'SEVERE';
+          const st = document.getElementById('simStage');
+          if (st) st.textContent = stageText(b);
+        }
+        const k = Math.min(1, b / 0.15);
+        M.body.rotation.z = Math.sin(t * 1.2) * 0.18 * k;
+        M.body.position.x = -1.2 + Math.sin(t * 0.8) * 0.4 * k;
+        M.o.brain.material.emissiveIntensity = 0.3 + 0.8 * k;
+        M.o.cbl.material.emissiveIntensity = 0.3 + 0.9 * Math.min(1, b / 0.1);
+        M.o.lung.material.emissiveIntensity = 0.3 + 0.6 * k;
+        M.o.gut.material.emissiveIntensity = 0.3 + 0.6 * Math.min(1, b / 0.08);
+        M.o.kid.material.emissiveIntensity = 0.3 + 0.7 * Math.min(1, b / 0.05);
+        M.o.liver.material.emissiveIntensity = 0.3 + 0.5 * (0.5 + 0.5 * Math.sin(t * 2));
+        stepFlow(M.breath, dt, 0.4 + k * 1.2);
+        M.breath.forEach((p, i) => p.mesh.visible = i < Math.max(1, Math.round(10 * k)));
+      }
+      function stageText(b) {
+        if (b < 0.005) return '거의 다 분해됨 → CO₂ · H₂O';
+        if (b < 0.03) return '기분 이완, 판단력 미세하게 저하';
+        if (b < 0.08) return '판단·억제 저하, 반응 느려짐';
+        if (b < 0.15) return '균형·협응 저하, 말 어눌, 안진';
+        return '심한 비틀거림·구토·의식 저하 위험';
+      }
+
+      function setPreset(p) {
+        SIM.glasses = +p;
+        SIM.bac = Math.round(0.014 * SIM.glasses * 1000) / 1000;
+        document.querySelectorAll('.sim-preset-btn').forEach(bt => {
+          bt.className = bt.dataset.preset === p
+            ? "sim-preset-btn px-2.5 py-1.5 rounded-lg text-xs font-bold bg-amber-500/25 text-amber-300 border border-amber-400/60 transition cursor-pointer"
+            : "sim-preset-btn px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-900/90 hover:bg-slate-800 text-slate-300 border border-slate-700 transition cursor-pointer";
+        });
+      }
+      function passHour() { SIM.bac = Math.max(0, Math.round((SIM.bac - 0.015) * 1000) / 1000); }
+
+      function hud() {
+        dom.telemetryPhaseLabel.textContent = P.phase;
+        dom.telemetryPhaseLabel.className = (P.drunk ? 'text-rose-300' : 'text-emerald-300') + ' font-bold';
+        dom.hudA.textContent = P.bac.toFixed(3);
+        const b = Math.round(P.balance);
+        dom.hudB.textContent = `${b}%`;
+        dom.hudBBar.style.width = `${Math.max(5, b)}%`;
+        const w = Math.round(P.water);
+        dom.hudC.textContent = `${w}%`;
+        dom.hudCBar.style.width = `${Math.max(5, w)}%`;
+      }
+
+      const labels = [
+        { id: 'liv', scenes: [0], text: '간 → 간정맥', color: '#FDBA74', pos: V(-3.6, -3.5, 0.3) },
+        { id: 'ivc', scenes: [0], text: '아래대정맥 → 우심방', color: '#93C5FD', pos: V(-2.9, -0.7, 0.4) },
+        { id: 'rv', scenes: [0], text: '우심실 → 폐동맥', color: '#93C5FD', pos: V(-1.5, 1.7, 0.6) },
+        { id: 'alv', scenes: [0], text: '폐포: 일부가 공기로 확산', color: '#7DD3FC', pos: V(2.5, -0.2, 0.6) },
+        { id: 'meter', scenes: [0], text: '음주 측정 (날숨 : 혈액 ≈ 1 : 2100)', color: '#FBBF24', pos: V(4.7, 5.0, 0.2) },
+        { id: 'pvl', scenes: [0], text: '폐정맥 → 좌심방', color: '#FCA5A5', pos: V(0.4, 0.4, -0.3) },
+        { id: 'lv', scenes: [1], text: '좌심실 → 대동맥', color: '#FCA5A5', pos: V(-3.9, -2.8, 0.3) },
+        { id: 'brain', scenes: [1], text: '뇌 (혈액-뇌 장벽 통과)', color: '#F9A8D4', pos: V(-3.3, 3.9, 0) },
+        { id: 'pfc', scenes: [1], text: '이마엽: 판단·억제 저하', color: '#F472B6', pos: V(-1.6, 3.3, 0.5) },
+        { id: 'gaba', scenes: [1], text: 'GABA-A: Cl⁻ 유입 ↑ (억제 강화)', color: '#86EFAC', pos: V(0.3, 1.9, 0.4) },
+        { id: 'nmda', scenes: [1], text: 'NMDA: 흥분 신호 차단', color: '#93C5FD', pos: V(3.1, 2.4, 0.4) },
+        { id: 'cbl', scenes: [2], text: '소뇌: 협응·균형 저하', color: '#F9A8D4', pos: V(-2.8, 2.0, 0.4) },
+        { id: 'can', scenes: [2], text: '반고리관 · 팽대마루가 가벼워짐', color: '#A5F3FC', pos: V(1.2, 2.2, 0.3) },
+        { id: 'eye', scenes: [2], text: '위치성 알코올 안진', color: '#7DD3FC', pos: V(3.6, -0.8, 0.6) },
+        { id: 'sway', scenes: [2], text: '비틀거림', color: '#CBD5E1', pos: V(-0.6, -0.7, 0.5) },
+        { id: 'gutS', scenes: [3], text: () => P.drunk ? '음주: Na⁺·물 흡수 ↓ · 장 속 물 ↑' : '정상: Na⁺와 함께 물 흡수', color: () => P.drunk ? '#FB7185' : '#34D399', pos: V(0, 3.2, 0.3) },
+        { id: 'pump', scenes: [3], text: 'Na⁺/K⁺-ATPase', color: '#FBBF24', pos: V(-3.4, -1.1, 1.0) },
+        { id: 'capG', scenes: [3], text: '모세혈관 (에탄올이 다시 도착)', color: '#FCA5A5', pos: V(1.6, -2.4, 0.5) },
+        { id: 'kid', scenes: [3], text: '콩팥: 항이뇨호르몬 ↓ → 소변 ↑', color: '#FDE68A', pos: V(4.8, 2.8, -0.4) },
+        { id: 'sb', scenes: [4], text: () => `혈중알코올농도 ${P.bac.toFixed(3)}%`, color: '#FBBF24', pos: V(-1.2, 3.8, 0.5) },
+        { id: 'sCbl', scenes: [4], text: () => `소뇌 균형 저하 ${Math.round(P.balance)}%`, color: '#F472B6', pos: V(1.4, 2.5, 0.3) },
+        { id: 'sLung', scenes: [4], text: '폐: 날숨으로 일부 배출', color: '#7DD3FC', pos: V(1.4, 1.4, 0.3) },
+        { id: 'sGut', scenes: [4], text: () => `장 물 흡수 ${Math.round(P.water)}%`, color: '#FDA4AF', pos: V(1.4, -0.2, 0.3) }
+      ];
+
+      function bindSim() {
+        document.querySelectorAll('.sim-preset-btn').forEach(bt => bt.addEventListener('click', () => setPreset(bt.dataset.preset)));
+        document.getElementById('manualHoldBtn').addEventListener('click', passHour);
+        setPreset('1');
+      }
+
+      return {
+        build() { return [buildLungRoute(), buildBrain(), buildBalance(), buildGut(), buildSim()]; },
+        update, hud, labels, bindSim, legendScene: 0,
+        onScene(i) {}
+      };
+    })();
+
+    /* ---------- 3D 공간 이름표 ---------- */
+    const spatialLabelNodes = {};
+    function initSpatialLabels() {
+      dom.spatialLabelsLayer.innerHTML = '';
+      EP.labels.forEach(def => {
+        const el = document.createElement('div');
+        el.className = 'spatial-tag px-2.5 py-1 rounded-lg bg-slate-950/85 border text-[11px] font-bold shadow-lg backdrop-blur-sm flex items-center gap-1.5';
+        dom.spatialLabelsLayer.appendChild(el);
+        spatialLabelNodes[def.id] = el;
+        el._last = '';
+      });
+    }
+
+    function updateSpatialLabelsProjection() {
+      if (!camera3D) return;
+      const rect = dom.viewport.getBoundingClientRect();
+      EP.labels.forEach(def => {
+        const el = spatialLabelNodes[def.id];
+        if (!el) return;
+        if (!def.scenes.includes(state.currentScene)) { el.style.opacity = '0'; return; }
+        const text = typeof def.text === 'function' ? def.text() : def.text;
+        const color = typeof def.color === 'function' ? def.color() : def.color;
+        const key = text + color;
+        if (el._last !== key) {
+          el.innerHTML = `<span class="w-1.5 h-1.5 rounded-full" style="background:${color}"></span><span>${text}</span>`;
+          el.style.color = color;
+          el.style.borderColor = color;
+          el._last = key;
+        }
+        const p = (typeof def.pos === 'function' ? def.pos() : def.pos).clone();
+        p.project(camera3D);
+        if (p.z > 1) { el.style.opacity = '0'; return; }
+        el.style.left = `${(p.x * 0.5 + 0.5) * rect.width}px`;
+        el.style.top = `${(-p.y * 0.5 + 0.5) * rect.height}px`;
+        el.style.opacity = '0.95';
+      });
+    }
+
+    /* ---------- 카메라 · 장면 그룹 · 물리 ---------- */
+    function updateSimulationAnd3D(dt, now) {
+      const target = SCENES[state.currentScene].cameraTarget;
+      const lerp = 1 - Math.exp(-dt * 0.0042);
+      ['theta', 'phi', 'radius', 'targetX', 'targetY', 'targetZ'].forEach(k => {
+        state.cam[k] += (target[k] - state.cam[k]) * lerp;
+      });
+      const userLerp = 1 - Math.exp(-dt * 0.014);
+      state.cam.userZoomMult += (state.cam.targetUserZoomMult - state.cam.userZoomMult) * userLerp;
+      state.cam.userPanX += (state.cam.targetUserPanX - state.cam.userPanX) * userLerp;
+      state.cam.userPanY += (state.cam.targetUserPanY - state.cam.userPanY) * userLerp;
+      dom.zoomLevelLabel.textContent = `${Math.round(state.cam.userZoomMult * 100)}%`;
+      if (!state.cam.dragMode) state.cam.theta += Math.sin(now * 0.00065) * 0.00045;
+
+      const effTheta = state.cam.theta + state.cam.userThetaOffset;
+      const effPhi = Math.max(0.35, Math.min(2.65, state.cam.phi + state.cam.userPhiOffset));
+      const effRadius = Math.max(3.2, Math.min(22.0, state.cam.radius / state.cam.userZoomMult));
+      const lookX = state.cam.targetX + state.cam.userPanX;
+      const lookY = state.cam.targetY + state.cam.userPanY;
+      const lookZ = state.cam.targetZ;
+      camera3D.position.set(
+        lookX + effRadius * Math.sin(effPhi) * Math.sin(effTheta),
+        lookY + effRadius * Math.cos(effPhi),
+        lookZ + effRadius * Math.sin(effPhi) * Math.cos(effTheta)
+      );
+      camera3D.lookAt(lookX, lookY, lookZ);
+
+      // 장면 그룹 부드럽게 바꾸기
+      sceneGroups.forEach(g => {
+        const on = g.userData.scenes.includes(state.currentScene);
+        g.userData.k = lerpTo(g.userData.k, on ? 1 : 0, dt, 0.008);
+        g.visible = g.userData.k > 0.02;
+        const s = 0.6 + 0.4 * g.userData.k;
+        g.scale.set(s, s, s);
+      });
+
+      state.sceneTime += dt;
+      EP.update(dt, now, state.currentScene);
+      EP.hud();
+      updateSpatialLabelsProjection();
+      if (ambientStars) ambientStars.rotation.y += dt * 0.00004;
+    }
+
+    function mainLoop(now) {
+      const dt = Math.min(50, now - state.lastFrameTime);
+      state.lastFrameTime = now;
+
+      if (state.isPlaying && state.hasStarted && state.currentScene < 4) {
+        const scene = SCENES[state.currentScene];
+        state.sceneElapsedMs += dt;
+        const progress = Math.min(100, (state.sceneElapsedMs / scene.durationMs) * 100);
+        dom.sceneProgressBar.style.width = `${progress}%`;
+
+        if (state.sceneElapsedMs >= scene.durationMs) {
+          goToScene(state.currentScene + 1, true);
+        }
+      }
+
+      updateSimulationAnd3D(dt, now);
+      if (renderer3D && scene3D && camera3D) {
+        renderer3D.render(scene3D, camera3D);
+      }
+      requestAnimationFrame(mainLoop);
+    }
+
+    /**
+     * =========================================================================
+     * 한국어 음성 나레이션 (Web Speech API)
+     * =========================================================================
+     */
+    const ttsManager = {
+      supported: 'speechSynthesis' in window,
+      koVoice: null,
+
+      init() {
+        if (!this.supported) {
+          dom.ttsStatusText.textContent = "음성 미지원 (자막 모드)";
+          return;
+        }
+        const loadVoices = () => {
+          const voices = window.speechSynthesis.getVoices();
+          this.koVoice = voices.find(v => v.lang.includes('ko') && (v.name.includes('Google') || v.name.includes('Heami') || v.name.includes('Yuna')))
+                      || voices.find(v => v.lang.includes('ko'));
+        };
+        loadVoices();
+        window.speechSynthesis.onvoiceschanged = loadVoices;
+      },
+
+      speak(text) {
+        if (!this.supported || state.isMuted || !state.hasStarted) return;
+        try {
+          window.speechSynthesis.cancel();
+          const utterance = new SpeechSynthesisUtterance(text);
+          if (this.koVoice) utterance.voice = this.koVoice;
+          utterance.lang = 'ko-KR';
+          utterance.rate = 1.02;
+
+          utterance.onstart = () => {
+            dom.ttsStatusText.textContent = "나레이션 재생 중...";
+            dom.ttsIndicatorDot.className = "w-2 h-2 rounded-full bg-amber-400 animate-ping";
+          };
+          utterance.onend = () => {
+            dom.ttsStatusText.textContent = "나레이션 대기 중";
+            dom.ttsIndicatorDot.className = "w-2 h-2 rounded-full bg-emerald-400";
+          };
+          window.speechSynthesis.speak(utterance);
+        } catch (e) {}
+      },
+
+      stop() {
+        if (!this.supported) return;
+        try {
+          window.speechSynthesis.cancel();
+          dom.ttsStatusText.textContent = state.isMuted ? "음소거됨" : "일시정지됨";
+          dom.ttsIndicatorDot.className = "w-2 h-2 rounded-full bg-slate-500";
+        } catch (e) {}
+      }
+    };
+    /**
+     * =========================================================================
+     * 씬 전환 및 3D 카메라 제어 바인딩
+     * =========================================================================
+     */
+    function setUserZoom(nextZoom) {
+      state.cam.targetUserZoomMult = Math.max(0.55, Math.min(3.2, nextZoom));
+    }
+
+    function resetUserCameraView() {
+      state.cam.userThetaOffset = 0;
+      state.cam.userPhiOffset = 0;
+      state.cam.targetUserZoomMult = 1.0;
+      state.cam.targetUserPanX = 0;
+      state.cam.targetUserPanY = 0;
+    }
+
+    function goToScene(index, autoSpeak = true) {
+      if (index < 0) index = 0;
+      if (index >= SCENES.length) index = SCENES.length - 1;
+
+      state.currentScene = index;
+      state.sceneElapsedMs = 0;
+      state.sceneTime = 0;
+      const scene = SCENES[index];
+
+      dom.sceneTabs.forEach((tab, idx) => {
+        tab.className = idx === index
+          ? "scene-tab py-2.5 px-2 font-bold text-center border-b-2 border-amber-400 text-amber-300 bg-slate-900/80 transition truncate cursor-pointer"
+          : "scene-tab py-2.5 px-2 font-medium text-center border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition truncate cursor-pointer";
+      });
+
+      dom.hudSceneNum.textContent = scene.num;
+      dom.hudSceneTitle.textContent = scene.title;
+      dom.hudSubBadge.innerHTML = `<span>${scene.badgeText}</span>`;
+      dom.hudSubBadge.className = `inline-flex items-center gap-2 px-2.5 py-1 rounded-lg border text-[11px] w-fit backdrop-blur-sm ${scene.badgeClass}`;
+      dom.hudCameraInfo.textContent = scene.camInfo;
+      dom.floatingCardTitle.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-400"></span><span class="${scene.cardColor}">${scene.cardTitle}</span>`;
+      dom.floatingCardBody.textContent = scene.cardBody;
+      dom.subtitleText.innerHTML = scene.subtitleHtml;
+      dom.currentSceneCounter.textContent = index + 1;
+      dom.sceneProgressBar.style.width = index === 4 ? "100%" : "0%";
+
+      dom.sceneLegend.classList.toggle('hidden', index !== EP.legendScene);
+      dom.simulatorControls.classList.toggle('hidden', index !== 4);
+      dom.prevSceneBtn.disabled = index === 0;
+      dom.nextSceneBtn.disabled = index === SCENES.length - 1;
+      if (EP.onScene) EP.onScene(index);
+
+      if (autoSpeak && state.hasStarted && !state.isMuted) {
+        ttsManager.speak(scene.narrationText);
+      }
+    }
+
+    function setPlayState(playing) {
+      state.isPlaying = playing;
+      dom.iconPlay.classList.toggle('hidden', playing);
+      dom.iconPause.classList.toggle('hidden', !playing);
+      dom.playPauseLabel.textContent = playing ? "일시정지" : "재생";
+
+      if (playing) {
+        if (!state.isMuted) ttsManager.speak(SCENES[state.currentScene].narrationText);
+      } else {
+        ttsManager.stop();
+      }
+    }
+
+    function updateMuteUI() {
+      dom.iconSoundOn.classList.toggle('hidden', state.isMuted);
+      dom.iconSoundOff.classList.toggle('hidden', !state.isMuted);
+      dom.muteBtnLabel.textContent = state.isMuted ? "음소거" : "음성 ON";
+    }
+
+    /* ---------- 음성 지원 확인: 안 되면 '크롬에서 열기' 안내 ---------- */
+    function voiceAvailable() {
+      return new Promise(ok => {
+        if (!('speechSynthesis' in window) || typeof SpeechSynthesisUtterance === 'undefined') return ok(false);
+        const has = () => { try { return window.speechSynthesis.getVoices().length > 0; } catch (e) { return false; } };
+        if (has()) return ok(true);
+        let done = false;
+        const fin = v => { if (!done) { done = true; ok(v); } };
+        try { window.speechSynthesis.addEventListener('voiceschanged', () => fin(has())); } catch (e) {}
+        setTimeout(() => fin(has()), 1800);
+      });
+    }
+    function showVoiceNotice() {
+      const n = document.getElementById('voiceNotice');
+      if (n) n.classList.remove('hidden');
+    }
+    function checkVoiceAndWarn() {
+      voiceAvailable().then(ok => { if (!ok) showVoiceNotice(); });
+    }
+
+    function bindEvents() {
+      const vn = document.getElementById('voiceNotice');
+      document.getElementById('voiceNoticeClose').addEventListener('click', () => vn.classList.add('hidden'));
+      document.getElementById('voiceNoticeCopy').addEventListener('click', e => {
+        const b = e.currentTarget;
+        const url = document.getElementById('voiceNoticeLink').href;
+        Promise.resolve().then(() => navigator.clipboard.writeText(url))
+          .then(() => { b.textContent = '복사됨 ✓'; })
+          .catch(() => { b.textContent = '아래 주소를 길게 눌러 복사'; });
+      });
+      dom.startWithVoiceBtn.addEventListener('click', () => {
+        state.hasStarted = true;
+        state.isMuted = false;
+        updateMuteUI();
+        dom.startOverlay.classList.add('hidden');
+        goToScene(0, true);
+        setPlayState(true);
+        checkVoiceAndWarn();
+      });
+
+      dom.startSilentBtn.addEventListener('click', () => {
+        state.hasStarted = true;
+        state.isMuted = true;
+        updateMuteUI();
+        dom.startOverlay.classList.add('hidden');
+        goToScene(0, false);
+        setPlayState(true);
+      });
+
+      const targetEl = dom.threeContainer;
+      targetEl.addEventListener('contextmenu', e => e.preventDefault());
+      targetEl.addEventListener('wheel', e => {
+        e.preventDefault();
+        setUserZoom(state.cam.targetUserZoomMult * (e.deltaY < 0 ? 1.12 : 0.89));
+      }, { passive: false });
+      targetEl.addEventListener('dblclick', () => resetUserCameraView());
+      targetEl.addEventListener('mousedown', e => {
+        state.cam.dragStartX = e.clientX;
+        state.cam.dragStartY = e.clientY;
+        state.cam.dragMode = (e.shiftKey || e.button === 1 || e.button === 2) ? 'pan' : 'orbit';
+      });
+      window.addEventListener('mousemove', e => {
+        if (!state.cam.dragMode) return;
+        const dx = e.clientX - state.cam.dragStartX;
+        const dy = e.clientY - state.cam.dragStartY;
+        state.cam.dragStartX = e.clientX;
+        state.cam.dragStartY = e.clientY;
+        if (state.cam.dragMode === 'pan') {
+          const panSpeed = 0.008 / state.cam.userZoomMult;
+          state.cam.targetUserPanX = Math.max(-3.5, Math.min(3.5, state.cam.targetUserPanX - dx * panSpeed));
+          state.cam.targetUserPanY = Math.max(-3.5, Math.min(3.5, state.cam.targetUserPanY + dy * panSpeed));
+        } else {
+          state.cam.userThetaOffset -= dx * 0.0075;
+          state.cam.userPhiOffset = Math.max(-0.9, Math.min(0.9, state.cam.userPhiOffset - dy * 0.0065));
+        }
+      });
+      window.addEventListener('mouseup', () => { state.cam.dragMode = null; });
+
+      targetEl.addEventListener('touchstart', e => {
+        if (e.touches.length === 1) {
+          state.cam.dragMode = 'orbit';
+          state.cam.dragStartX = e.touches[0].clientX;
+          state.cam.dragStartY = e.touches[0].clientY;
+        } else if (e.touches.length === 2) {
+          e.preventDefault();
+          state.cam.dragMode = 'pinch';
+          const t0 = e.touches[0], t1 = e.touches[1];
+          state.cam.pinchStartDist = Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY);
+          state.cam.pinchStartZoom = state.cam.targetUserZoomMult;
+          state.cam.pinchCenterX = (t0.clientX + t1.clientX) * 0.5;
+          state.cam.pinchCenterY = (t0.clientY + t1.clientY) * 0.5;
+        }
+      }, { passive: false });
+      targetEl.addEventListener('touchmove', e => {
+        if (e.touches.length === 1 && state.cam.dragMode === 'orbit') {
+          const dx = e.touches[0].clientX - state.cam.dragStartX;
+          const dy = e.touches[0].clientY - state.cam.dragStartY;
+          state.cam.dragStartX = e.touches[0].clientX;
+          state.cam.dragStartY = e.touches[0].clientY;
+          state.cam.userThetaOffset -= dx * 0.0075;
+          state.cam.userPhiOffset = Math.max(-0.9, Math.min(0.9, state.cam.userPhiOffset - dy * 0.0065));
+        } else if (e.touches.length === 2 && state.cam.dragMode === 'pinch') {
+          e.preventDefault();
+          const t0 = e.touches[0], t1 = e.touches[1];
+          const dist = Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY);
+          const midX = (t0.clientX + t1.clientX) * 0.5, midY = (t0.clientY + t1.clientY) * 0.5;
+          if (state.cam.pinchStartDist > 0) setUserZoom(state.cam.pinchStartZoom * (dist / state.cam.pinchStartDist));
+          const panSpeed = 0.008 / state.cam.userZoomMult;
+          state.cam.targetUserPanX = Math.max(-3.5, Math.min(3.5, state.cam.targetUserPanX - (midX - state.cam.pinchCenterX) * panSpeed));
+          state.cam.targetUserPanY = Math.max(-3.5, Math.min(3.5, state.cam.targetUserPanY + (midY - state.cam.pinchCenterY) * panSpeed));
+          state.cam.pinchCenterX = midX;
+          state.cam.pinchCenterY = midY;
+        }
+      }, { passive: false });
+      window.addEventListener('touchend', () => { state.cam.dragMode = null; });
+
+      dom.resetCameraBtn.addEventListener('click', resetUserCameraView);
+      dom.hudResetViewBtn.addEventListener('click', resetUserCameraView);
+      dom.zoomInBtn.addEventListener('click', () => setUserZoom(state.cam.targetUserZoomMult * 1.25));
+      dom.zoomOutBtn.addEventListener('click', () => setUserZoom(state.cam.targetUserZoomMult / 1.25));
+
+      dom.muteToggleBtn.addEventListener('click', () => {
+        state.isMuted = !state.isMuted;
+        updateMuteUI();
+        if (!state.isMuted) checkVoiceAndWarn();
+        if (state.isMuted) ttsManager.stop();
+        else if (state.isPlaying && state.hasStarted) ttsManager.speak(SCENES[state.currentScene].narrationText);
+      });
+
+      dom.sceneTabs.forEach((tab, idx) => {
+        tab.addEventListener('click', () => {
+          if (!state.hasStarted) {
+            state.hasStarted = true;
+            dom.startOverlay.classList.add('hidden');
+          }
+          goToScene(idx, true);
+          if (!state.isPlaying) setPlayState(true);
+        });
+      });
+
+      dom.playPauseBtn.addEventListener('click', () => {
+        if (!state.hasStarted) {
+          state.hasStarted = true;
+          dom.startOverlay.classList.add('hidden');
+        }
+        setPlayState(!state.isPlaying);
+      });
+      dom.prevSceneBtn.addEventListener('click', () => goToScene(state.currentScene - 1, true));
+      dom.nextSceneBtn.addEventListener('click', () => goToScene(state.currentScene + 1, true));
+      dom.replayNarrationBtn.addEventListener('click', () => {
+        state.sceneElapsedMs = 0;
+        if (state.isMuted) {
+          state.isMuted = false;
+          updateMuteUI();
+        }
+        ttsManager.speak(SCENES[state.currentScene].narrationText);
+      });
+
+      EP.bindSim();
+    }
+
+    window.onload = function () {
+      initThree3D();
+      ttsManager.init();
+      bindEvents();
+      goToScene(0, false);
+      requestAnimationFrame(mainLoop);
+    };
+  </script>
+</body>
+</html>

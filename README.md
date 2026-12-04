@@ -25,6 +25,8 @@ vendor/student-notes/           student-notes 스킬 코드 1·2·3 (스킬이 �
 examples/breath-series/         호흡 생리학 4부작: series.json, glossary.json, episodes/ep1~4.html
 examples/smoke-series/          흡연의 생화학 2부작: src/(공통 3D 엔진·편 원본) → src/make_episodes.py → episodes/ep1~2.html
 smoking/index.html              흡연의 생화학 2부작 포털 배포본 (/smoking/)
+examples/alcohol-series/        음주의 생화학 3부작: src/ → src/make_episodes.py → episodes/ep1~3.html
+alcohol/index.html              음주의 생화학 3부작 포털 배포본 (/alcohol/)
 ```
 
 ## 사용
@@ -68,4 +70,5 @@ python tools/test_portal.py examples/breath-series/series.json
 - 포털을 다시 만들면 결과를 `index.html`로 복사해 함께 커밋한다.
   `python tools/build.py examples/breath-series/series.json && cp "examples/breath-series/호흡생리학_4부작_통합포털.html" index.html`
 - 흡연의 생화학 2부작: `python examples/smoke-series/src/make_episodes.py && python tools/build.py examples/smoke-series/series.json && cp "examples/smoke-series/흡연생화학_2부작_통합포털.html" smoking/index.html` → `/smoking/`
+- 음주의 생화학 3부작: `python examples/alcohol-series/src/make_episodes.py && python tools/build.py examples/alcohol-series/series.json && cp "examples/alcohol-series/음주생화학_3부작_통합포털.html" alcohol/index.html` → `/alcohol/`
 - 다른 시리즈를 따로 배포하려면 그 시리즈용 저장소·Vercel 프로젝트를 새로 만들거나, `index.html` 대신 `<시리즈>/index.html`로 두고 처음 화면에서 링크한다.

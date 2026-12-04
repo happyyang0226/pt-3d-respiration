@@ -1,0 +1,73 @@
+{
+ "series": {
+  "id": "alcohol-series",
+  "title": "음주의 생화학 3부작",
+  "slug": "음주생화학",
+  "org": "청암대학교 물리치료과",
+  "strip_sub": "물리치료과 · 음주의 생화학 3D 강의",
+  "eyebrow": "Cheongam Univ. · Biochemistry of Alcohol · True 3D Series",
+  "hero_html": "소주 한 잔이 지나가는 <span>흡수 · 간 대사 · 온몸</span><br>3부작 3D 애니메이션",
+  "narration_sample": "안녕하세요. 음주의 생화학 삼부작 나레이션 목소리입니다. 에탄올의 약 팔십 퍼센트는 소장에서 흡수됩니다."
+ },
+ "glossary": "glossary.json",
+ "medical": true,
+ "output": "음주생화학_3부작_통합포털.html",
+ "episodes": [
+  {
+   "id": "alcohol-ep1",
+   "file": "episodes/ep1.html",
+   "title": "소주 한 잔의 여정",
+   "sub": "입에서 간까지, 흡수 경로",
+   "desc": "입안·식도의 소량 흡수, 위의 공복/식사 차이와 단순 확산, 소장 융모 흡수, 위정맥·위창자간막정맥·문맥을 지나 간까지",
+   "tags": [
+    "공복 vs 식사",
+    "단순 확산",
+    "융모",
+    "문맥"
+   ],
+   "c1": "#67E8F9",
+   "c2": "#FBBF24"
+  },
+  {
+   "id": "alcohol-ep2",
+   "file": "episodes/ep2.html",
+   "title": "간의 분해 공장",
+   "sub": "에탄올에서 ATP까지",
+   "desc": "ADH·ALDH2가 에탄올을 아세트산으로 바꾸며 만든 NADH가 전자전달계에서 ATP가 되고, 아세트산이 근육에서 CO₂와 물이 되는 과정",
+   "tags": [
+    "ADH·ALDH2",
+    "NAD⁺/NADH",
+    "전자전달계",
+    "TCA 회로"
+   ],
+   "c1": "#FB923C",
+   "c2": "#60A5FA"
+  },
+  {
+   "id": "alcohol-ep3",
+   "file": "episodes/ep3.html",
+   "title": "온몸으로 퍼지는 에탄올",
+   "sub": "폐·뇌·소뇌·장",
+   "desc": "우심장→폐에서 날숨 배출(음주 측정), 좌심장→뇌의 GABA·NMDA, 소뇌·전정기관의 균형 저하, 장의 물 흡수 감소와 설사",
+   "tags": [
+    "음주 측정",
+    "GABA·NMDA",
+    "안진",
+    "설사·이뇨"
+   ],
+   "c1": "#A78BFA",
+   "c2": "#34D399"
+  }
+ ],
+ "test": {
+  "select_word": "구강",
+  "select_expect": "입안",
+  "josa_query": "상장간막정맥이",
+  "josa_expect": "위창자간막정맥",
+  "abbr_query": "ALDH2",
+  "abbr_expect": "알데하이드탈수소효소",
+  "local_term": "에탄올",
+  "remote_term": "아세트알데하이드",
+  "remote_expect_id": "alcohol-ep2"
+ }
+}
